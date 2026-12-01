@@ -1,0 +1,72 @@
+{
+  "oficinas": [
+    {
+      "id": "cancun-01",
+      "activa": true,
+      "nombrePublico": "[PENDIENTE: nombre de la inmobiliaria o 'una inmobiliaria en Cancún']",
+      "ciudad": "Cancún, Quintana Roo",
+      "zonaHoraria": "America/Cancun",
+      "ofrece": [
+        "Capacitación constante",
+        "Marketing para tus propiedades",
+        "Fotografía profesional y tours virtuales 360°",
+        "Acompañamiento de un Team Leader",
+        "Comisiones escalonadas: mientras más vendes, mayor es tu porcentaje",
+        "Todas las certificaciones que pide la ley",
+        "Cumplimiento de la NOM-247 y de las reformas a la Ley Antilavado (PLD)",
+        "Certificación ante CONOCER dentro de la misma oficina",
+        "Plan de crecimiento profesional",
+        "Publicación en portales inmobiliarios pagados en México y en el extranjero"
+      ],
+      "preguntasFrecuentes": [
+        {
+          "pregunta": "¿Hay sueldo base?",
+          "respuesta": "No. El ingreso es por comisiones, y son escalonadas: mientras más vendes, mayor es tu porcentaje. Los detalles se platican en la entrevista."
+        },
+        {
+          "pregunta": "¿Tengo que cubrir horario?",
+          "respuesta": "Por lo general no hay que cubrir un horario fijo; los detalles se platican en la entrevista."
+        },
+        {
+          "pregunta": "¿Necesito experiencia?",
+          "respuesta": "No es indispensable: la oficina da capacitación y te ayuda a certificarte."
+        }
+      ],
+      "preguntasFiltro": [
+        {
+          "id": "comision",
+          "pregunta": "¿Estás dispuesto(a) a trabajar solo por comisión?",
+          "descalificaSi": "dice que no, o que necesita un sueldo fijo para poder trabajar"
+        },
+        {
+          "id": "experiencia",
+          "pregunta": "¿Tienes experiencia en bienes raíces?"
+        },
+        {
+          "id": "disponibilidad",
+          "pregunta": "¿Tienes disponibilidad de tiempo para dedicarle a los bienes raíces?",
+          "descalificaSi": "dice que no tiene tiempo para dedicarle"
+        },
+        {
+          "id": "auto",
+          "pregunta": "¿Tienes auto?"
+        }
+      ],
+      "entrevista": {
+        "modalidad": "presencial, en la oficina",
+        "direccion": "[PENDIENTE: dirección de la oficina en Cancún]",
+        "horarios": "[PENDIENTE: p. ej. lunes a viernes de 10:00 a 14:00]",
+        "indicaciones": ""
+      },
+      "avisos": [
+        { "nombre": "[PENDIENTE: nombre del gerente]", "whatsapp": "[PENDIENTE: 52 + 10 dígitos]" }
+      ],
+      "origen": {
+        "formularios": [],
+        "anuncios": [],
+        "palabrasClave": ["cancún", "cancun", "quintana roo", "playa del carmen"]
+      },
+      "notasInternas": ""
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+import fs from "node:fs";
+import path from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
+import { config } from "./config.js";
+
+export type Estado =
+  | "nuevo"
+  | "en_conversacion"
+  | "calificado"
+  | "no_calificado"
+  | "cita_solicitada";
+
+export interface Conversacion {
+  telefono: string; // formato internacional sin "+", p. ej. 5219981234567
+  nombrePerfil?: string; // nombre que trae su perfil de WhatsApp
+  nombre?: string; // nombre que dio en la conversación o en el formulario
+  oficinaId?: string;
+  estado: Estado;
+  respuestas: Record<string, string>;
+  motivoResultado?: string;
+  cita?: { dia: string; horario: string; notas?: string };
+  // Datos que llegaron del formulario (Meta / Tally vía Make)
+  formulario?: { formularioId?: string; respuestas: Record<string, string>; recibido: string };
+  // El contexto del formulario se agrega al primer mensaje del candidato
+  contextoPendiente?: string;
+  historial: Anthropic.Beta.BetaMessageParam[];
+  creado: string;
+  actualizado: string;
+  ultimoMensajeCandidato?: string;
+}
+
+const carpetaConversaciones = () => path.join(config.carpetaDatos, "conversaciones");
+
+// WhatsApp a veces reporta los celulares de México como 521XXXXXXXXXX y los
+// formularios los traen como 10 dígitos. Todo se guarda como 52 + 10 dígitos.
+export function normalizarTelefono(telefono: string): string {
+  let t = telefono.replace(/\D/g, "");
+  if (t.length === 10) t = `52${t}`;
+  if (t.length === 13 && t.startsWith("521")) t = `52${t.slice(3)}`;
+  return t;
+}
+
+function archivoDe(telefono: string): string {
+  return path.join(carpetaConversaciones(), `${normalizarTelefono(telefono)}.json`);
+}
+
+export function obtenerConversacion(telefono: string): Conversacion | undefined {
+  const archivo = archivoDe(telefono);
+  if (!fs.existsSync(archivo)) return undefined;
+  return JSON.parse(fs.readFileSync(archivo, "utf8")) as Conversacion;
+}
+
+export function nuevaConversacion(telefono: string): Conversacion {
+  const ahora = new Date().toISOString();
+  return {
+    telefono: normalizarTelefono(telefono),
+    estado: "nuevo",
+    respuestas: {},
+    historial: [],
+    creado: ahora,
+    actualizado: ahora,
+  };
+}
+
+export function guardarConversacion(c: Conversacion): void {
+  fs.mkdirSync(carpetaConversaciones(), { recursive: true });
+  c.actualizado = new Date().toISOString();
+  const archivo = archivoDe(c.telefono);
+  const temporal = `${archivo}.tmp`;
+  fs.writeFileSync(temporal, JSON.stringify(c, null, 2));
+  fs.renameSync(temporal, archivo); // escritura atómica
+}
+
+export function todasLasConversaciones(): Conversacion[] {
+  const carpeta = carpetaConversaciones();
+  if (!fs.existsSync(carpeta)) return [];
+  return fs
+    .readdirSync(carpeta)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(fs.readFileSync(path.join(carpeta, f), "utf8")) as Conversacion);
+}
+
+// Meta a veces reenvía el mismo mensaje; guardamos los IDs ya procesados.
+const procesados = new Set<string>();
+export function yaProcesado(idMensaje: string): boolean {
+  if (procesados.has(idMensaje)) return true;
+  procesados.add(idMensaje);
+  if (procesados.size > 5000) {
+    const primero = procesados.values().next().value;
+    if (primero) procesados.delete(primero);
+  }
+  return false;
+}

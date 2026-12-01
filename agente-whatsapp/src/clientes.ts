@@ -1,0 +1,95 @@
+import fs from "node:fs";
+import { config } from "./config.js";
+
+// Una "oficina" es un cliente de reclutamiento (una inmobiliaria).
+export interface PreguntaFiltro {
+  id: string;
+  pregunta: string;
+  // Cuándo el candidato NO califica por esta pregunta (en lenguaje natural).
+  // Vacío = la pregunta es informativa y no descalifica.
+  descalificaSi?: string;
+}
+
+export interface Oficina {
+  id: string;
+  activa: boolean;
+  // Nombre que el agente usa con los candidatos (puede ser genérico si el cliente
+  // no quiere que se sepa su nombre antes de la entrevista).
+  nombrePublico: string;
+  ciudad: string;
+  zonaHoraria?: string; // p. ej. "America/Cancun"
+  // Qué ofrece la oficina. Cada elemento es una frase.
+  ofrece: string[];
+  // Respuestas fijas a dudas frecuentes.
+  preguntasFrecuentes: { pregunta: string; respuesta: string }[];
+  preguntasFiltro: PreguntaFiltro[];
+  entrevista: {
+    modalidad: string; // p. ej. "presencial"
+    direccion: string;
+    horarios: string; // p. ej. "lunes a viernes de 10:00 a 13:00"
+    indicaciones?: string;
+  };
+  // A quién avisar cuando hay un candidato calificado o una duda sin respuesta.
+  avisos: { nombre: string; whatsapp: string }[];
+  // Cómo reconocer de qué campaña viene el candidato.
+  origen: {
+    formularios?: string[]; // IDs de formularios de Meta (los manda Make)
+    anuncios?: string[]; // IDs de anuncios que abren WhatsApp
+    palabrasClave?: string[]; // texto en el primer mensaje, p. ej. "cancún"
+  };
+  notasInternas?: string; // instrucciones extra para el agente
+}
+
+let cache: { cargado: number; oficinas: Oficina[] } | null = null;
+
+export function cargarOficinas(): Oficina[] {
+  // Se relee cada minuto para que puedas editar el archivo sin reiniciar.
+  if (cache && Date.now() - cache.cargado < 60_000) return cache.oficinas;
+  const texto = fs.readFileSync(config.archivoClientes, "utf8");
+  const oficinas = (JSON.parse(texto) as { oficinas: Oficina[] }).oficinas;
+  cache = { cargado: Date.now(), oficinas };
+  return oficinas;
+}
+
+export function oficinasActivas(): Oficina[] {
+  return cargarOficinas().filter((o) => o.activa);
+}
+
+export function buscarOficina(id: string | undefined): Oficina | undefined {
+  if (!id) return undefined;
+  return cargarOficinas().find((o) => o.id === id);
+}
+
+function normalizar(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+}
+
+// Decide a qué oficina pertenece un candidato nuevo.
+export function detectarOficina(pistas: {
+  formularioId?: string;
+  anuncioId?: string;
+  texto?: string;
+}): Oficina | undefined {
+  const activas = oficinasActivas();
+  if (pistas.formularioId) {
+    const o = activas.find((x) => x.origen.formularios?.includes(pistas.formularioId!));
+    if (o) return o;
+  }
+  if (pistas.anuncioId) {
+    const o = activas.find((x) => x.origen.anuncios?.includes(pistas.anuncioId!));
+    if (o) return o;
+  }
+  if (pistas.texto) {
+    const t = normalizar(pistas.texto);
+    const coinciden = activas.filter((x) =>
+      (x.origen.palabrasClave ?? []).some((p) => t.includes(normalizar(p))),
+    );
+    if (coinciden.length === 1) return coinciden[0];
+  }
+  // Si solo hay una oficina activa, es esa.
+  if (activas.length === 1) return activas[0];
+  return undefined;
+}
