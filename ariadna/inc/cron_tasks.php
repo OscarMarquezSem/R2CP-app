@@ -35,14 +35,14 @@ function cron_advisor(array $adv, array $office, callable $say): void
 
     if ($s['closed_weeks'] > (int)$adv['closed_weeks']) {
         for ($w = (int)$adv['closed_weeks'] + 1; $w <= $s['closed_weeks']; $w++) {
-            if ($w === 3) {
+            if ($w === 3 && $s['pre_weeks'] < 3) {
                 send_checkpoint_email($adv, $office, $s);
                 notice_once('cp_pendiente:' . $adv['id'] . ':' . $s['today']);   // el recordatorio diario empieza mañana
                 $say("Punto de control enviado: {$adv['name']}");
             }
         }
         q('UPDATE advisors SET closed_weeks = ? WHERE id = ?', [$s['closed_weeks'], $adv['id']]);
-    } elseif ($s['closed_weeks'] >= 3 && !$s['finished'] && in_array($adv['decision'] ?? null, [null, '', 'pendiente'], true)
+    } elseif ($s['closed_weeks'] >= 3 && $s['pre_weeks'] < 3 && !$s['finished'] && in_array($adv['decision'] ?? null, [null, '', 'pendiente'], true)
         && (int)office_now($office)->format('G') >= 9 && notice_once('cp_pendiente:' . $adv['id'] . ':' . $s['today'])) {
         send_checkpoint_reminder($adv, $office, $s);
         $say("Recordatorio de punto de control: {$adv['name']}");

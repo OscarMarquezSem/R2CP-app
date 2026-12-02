@@ -151,6 +151,11 @@ function seed_demo(): array
         }
     }
 
+    q('UPDATE advisors SET created_at = start_date');   // los asesores de prueba «se dieron de alta» el día que empezaron
+    foreach (all('SELECT a.*, o.id AS oid FROM advisors a JOIN offices o ON o.id = a.office_id') as $a) {
+        if ((int)$a['training_manual'] === 1) continue;
+        q('UPDATE advisors SET training_date = ? WHERE id = ?', [find_training_date(one('SELECT * FROM offices WHERE id = ?', [$a['oid']]), $a), $a['id']]);
+    }
     return ['password' => $pass, 'users' => $users, 'advisors' => $created];
 }
 

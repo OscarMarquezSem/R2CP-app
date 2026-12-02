@@ -17,14 +17,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'add') {
     $name = post('name'); $phone = post('phone'); $email = mb_strtolower(post('email'));
     $start = post('start_date') ?: office_today($office);
     $err = '';
+    $posW = (int)post('pos_week'); $posD = (int)post('pos_day');
+    $progAlta = in_array(post('program'), office_programs($office), true) ? post('program') : office_programs($office)[0];
+    if ($posW > 1 || $posD > 1) {   // ya iba en el curso: calculo su fecha de inicio para que hoy le toque esa semana y ese día
+        $posW = max(1, min(prog_weeks($progAlta), $posW)); $posD = max(1, min(PLAN_DAYS_PER_WEEK, $posD));
+        $start = start_for_position($office, $progAlta, $posW, $posD) ?? '';
+        if ($start === '') $err = 'Hoy es día de descanso en tu oficina. Dalo de alta el siguiente día hábil, o escribe su fecha de inicio a mano.';
+    }
     if ($name === '') $err = 'Escribe el nombre del asesor.';
     elseif (strlen(preg_replace('/\D/', '', $phone)) < 10) $err = 'Escribe un celular de 10 dígitos.';
     elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $err = 'El correo no es válido.';
-    elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) $err = 'La fecha de inicio no es válida.';
+    elseif (!$err && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) $err = 'La fecha de inicio no es válida.';
     if ($err) { flash($err, 'err'); redirect('oficina.php' . ($qs ? '?' . $qs : '') . '#alta'); }
     $prog = in_array(post('program'), office_programs($office), true) ? post('program') : office_programs($office)[0];
     $id = create_advisor($office, $name, $phone, $email ?: null, $start, $prog);
-    flash('Listo, diste de alta a ' . $name . '. Ahora envíale su enlace por WhatsApp.');
+    flash('Listo, diste de alta a ' . $name . ($posW > 1 || $posD > 1 ? '. Hoy le toca la Semana ' . $posW . ', Día ' . $posD . ' (su fecha de inicio quedó el ' . fecha_larga($start) . '); lo anterior no le cuenta como falta' : '') . '. Ahora envíale su enlace por WhatsApp.');
     redirect('asesor.php?id=' . $id . $amp);
 }
 
@@ -183,6 +190,13 @@ if ($inactive): ?>
       <label>Celular (10 dígitos)<input type="tel" name="phone" required inputmode="tel" placeholder="998 123 4567"></label>
       <label>Correo (opcional)<input type="email" name="email"></label>
       <label>Fecha de inicio<input type="date" name="start_date" value="<?= h(office_today($office)) ?>"></label>
+      <details class="ya-iba"><summary class="small"><b>¿Ya iba en el curso antes de darlo de alta?</b></summary>
+        <p class="small muted">Elige qué le toca <b>hoy</b> y calculo su fecha de inicio. Lo anterior a hoy no le cuenta como falta ni le pone el semáforo en rojo, y no se le asigna capacitación interna si ya llevaba una semana o más.</p>
+        <div class="grid2">
+          <label>Hoy le toca la semana<select name="pos_week"><?php for ($i = 1; $i <= 5; $i++) echo '<option value="' . $i . '">Semana ' . $i . '</option>'; ?></select></label>
+          <label>Día<select name="pos_day"><?php for ($i = 1; $i <= PLAN_DAYS_PER_WEEK; $i++) echo '<option value="' . $i . '">Día ' . $i . '</option>'; ?></select></label>
+        </div>
+      </details>
       <button class="btn btn-main">Dar de alta</button>
     </form>
   </div>

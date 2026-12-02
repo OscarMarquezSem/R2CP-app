@@ -270,7 +270,7 @@ function build_schedule(array $adv, array $office): array
         $block(2, add_days($start, 7), 7);
         $s3 = add_days($start, 14);
         $evalDay = add_days($start, 13);
-        if ($evalDay < $today && !filtro_s2($adv, $evalDay)['ok']) {
+        if ($evalDay < $today && $evalDay >= advisor_since($adv) && !filtro_s2($adv, $evalDay)['ok']) {
             $len = 7; $fail = true;
             for ($i = 1; $i < 7; $i++) {
                 $prev = add_days($s3, $i - 1);
@@ -293,6 +293,18 @@ function build_schedule(array $adv, array $office): array
         if (routine_applies($ctx)) { $k++; $out[$d]['arranque'] = $k; }
     }
     return $out;
+}
+
+/**
+ * Desde qué día lleva Ariadna al asesor: su fecha de inicio o, si se dio de alta después
+ * (por ejemplo, alguien que ya iba en el curso antes de que existiera Ariadna), el día de su alta.
+ * Lo anterior a esa fecha no cuenta como falta: ni días sin registrar, ni citas, ni Retos, ni semáforo de semanas ya cerradas.
+ */
+function advisor_since(array $adv): string
+{
+    $start = (string)$adv['start_date'];
+    $alta = !empty($adv['created_at']) ? substr((string)$adv['created_at'], 0, 10) : $start;
+    return max($start, $alta);
 }
 
 const FILTRO_S2 = ['llamadas' => 100, 'recorridos' => 4, 'leads' => 2];
@@ -590,6 +602,9 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
     $closed = 0;
     if ($started) foreach ($weekEnd as $w => $end) if ($end < $today) $closed = max($closed, $w);
     $repeating = $started && !$finished && !empty($schedule[$today]['repeat']);
+    $since = advisor_since($adv);
+    $preWeeks = 0;   // semanas que ya habían terminado cuando se dio de alta
+    foreach ($weekEnd as $w => $end) if ($end < $since) $preWeeks = max($preWeeks, $w);
     $filtro = null;
     if (prog() === 'industrial' && $started) {
         $evalDay = add_days($adv['start_date'], 13);
@@ -627,16 +642,16 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
             if ($it['key'][0] === 'A') {
                 if ($it['kind'] === 'tl' && !isset($tlFirst[$it['key']])) $tlFirst[$it['key']] = ['date' => $date, 'week' => $w, 'title' => $it['title']];
                 if ($it['kind'] === 'video' && !isset($vidFirst[$it['id']])) $vidFirst[$it['id']] = ['date' => $date, 'week' => $w];
-                if ($date <= $today) $assignedA[$it['key']] = true;
+                if ($date <= $today && $date >= $since) $assignedA[$it['key']] = true;
                 $weekA[$w][$it['key']] = true;
             } else {
                 $isDone = isset($logs[$date]['items'][$it['key']]) && (int)$logs[$date]['items'][$it['key']]['done'] === 1;
                 $weekOther[$w]++;
                 if ($isDone) $weekOtherDone[$w]++;
-                if ($date <= $today) { $assignedOther++; if ($isDone) $doneOther++; }
+                if ($date <= $today && $date >= $since) { $assignedOther++; if ($isDone) $doneOther++; }
             }
         }
-        if ($date <= $today && $ctx['type'] !== 'rest' && ($date < $today || isset($logs[$date]))) {
+        if ($date <= $today && $date >= $since && $ctx['type'] !== 'rest' && ($date < $today || isset($logs[$date]))) {
             $workdaysElapsed++;
             if (isset($logs[$date])) $workdaysLogged++;
         }
@@ -654,7 +669,7 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
     $tlSince = (string)setting('tl_since');
     foreach ($tlFirst as $key => $c) {
         $isDone = in_array($key, $doneAll, true);
-        if ($c['date'] < $tlSince && !$isDone) { $tl['total']--; continue; }   // eran de antes de que existieran las citas
+        if (($c['date'] < $tlSince || $c['date'] < $since) && !$isDone) { $tl['total']--; continue; }   // de antes de las citas o de su alta
         if ($c['date'] >= $today && !$isDone) continue;      // todavía no le toca
         $tl['due']++; $tl['week_due'][$c['week']]++;
         if ($isDone) { $tl['done']++; $tl['week_done'][$c['week']]++; }
@@ -667,7 +682,7 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
     foreach (reto_videos() as $vid => $a) {
         $when = $vidFirst[$vid] ?? ['date' => null, 'week' => (int)$a['week_no']];
         $row = $rows[$vid] ?? null;
-        $isDue = $row || ($when['date'] && $when['date'] <= $today);
+        $isDue = $row || ($when['date'] && $when['date'] <= $today && $when['date'] >= $since);
         $retos['total']++;
         if ($isDue) $retos['due']++;
         if ($row) { $retos['done']++; $retos['points'] += reto_points($row); }
@@ -677,7 +692,7 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
     // Días hábiles seguidos sin registrar (sin contar hoy)
     $missed = 0;
     if ($started) {
-        for ($d = add_days($today, -1); $d >= $adv['start_date']; $d = add_days($d, -1)) {
+        for ($d = add_days($today, -1); $d >= $since; $d = add_days($d, -1)) {
             $ctx = $schedule[$d] ?? null;
             if (!$ctx || $ctx['type'] === 'rest') continue;
             if (isset($logs[$d])) break;
@@ -688,7 +703,7 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
     $s = [
         'today' => $today, 'schedule' => $schedule, 'logs' => $logs, 'sessions' => $sessions, 'goals' => $goals,
         'started' => $started, 'finished' => $finished, 'elapsed' => $elapsed,
-        'week' => $week, 'closed_weeks' => $closed, 'ctx' => $schedule[$today] ?? null,
+        'week' => $week, 'closed_weeks' => $closed, 'since' => $since, 'pre_weeks' => $preWeeks, 'ctx' => $schedule[$today] ?? null,
         'totals' => $totals, 'week_totals' => $weekTotals, 'week_has_activity' => $weekHasActivity,
         'assigned' => $assigned, 'done' => $done, 'pct' => $assigned ? (int)round(min(1, $done / $assigned) * 100) : 0,
         'week_assigned' => $weekAssigned, 'week_done' => $weekDone,
@@ -719,6 +734,7 @@ function compute_status(array $adv, array $s): array
         $r = status_industrial($adv, $s);
         if ($r) return $r;
     } else for ($w = min(3, $s['closed_weeks']); $w >= 1; $w--) {
+        if ($w <= ($s['pre_weeks'] ?? 0)) break;   // esa semana ya había terminado cuando se dio de alta
         if ($w === 1 && setting('red_s1_enabled') === '1') {
             if (!$s['week_has_activity'][1]) {
                 return ['color' => 'rojo', 'rule' => 1, 'reason' => 'Cerró su Semana 1 sin actividad registrada',
@@ -764,7 +780,7 @@ function compute_status(array $adv, array $s): array
                 return ['color' => 'verde', 'rule' => null, 'reason' => 'Le toca repasar su Reto del ' . $r['label'],
                     'action' => "En su cierre de semana, vuelve a hacerle a $name las preguntas de su Reto del " . $r['label'] . ' que no supo.'];
             }
-            if (!$r['row'] && $r['date'] && $r['date'] < $s['today'] && $r['week'] >= $s['week'] - 1) {
+            if (!$r['row'] && $r['due'] && $r['date'] && $r['date'] < $s['today'] && $r['week'] >= $s['week'] - 1) {
                 return ['color' => 'verde', 'rule' => null, 'reason' => 'Falta su Reto del ' . $r['label'],
                     'action' => "Aplícale a $name su Reto del " . $r['label'] . ': ya vio el video y aún no tiene sus 5 preguntas.'];
             }
@@ -850,6 +866,8 @@ function checkpoint(array $adv, array $s, ?array $office = null): array
 function find_training_date(array $office, array $adv): ?string
 {
     $start = $adv['start_date'];
+    // Si se dio de alta cuando ya llevaba una semana o más en el curso, su capacitación interna ya la tomó en su oficina.
+    if (days_between($start, advisor_since($adv)) >= 7) return null;
     $end = add_days($start, prog_weeks(advisor_program($adv)) * 7 - 1);
     $wd = advisor_workdays($adv, $office);
     $cands = array_column(all('SELECT tdate FROM office_training_dates WHERE office_id = ? AND tdate > ? AND tdate <= ? ORDER BY tdate',
@@ -879,7 +897,7 @@ function advisors_without_training(array $office): int
 {
     $today = office_today($office);
     return (int)val('SELECT COUNT(*) FROM advisors WHERE office_id = ? AND active = 1 AND training_date IS NULL
-        AND start_date > DATE_SUB(?, INTERVAL 35 DAY)', [$office['id'], $today]);
+        AND start_date > DATE_SUB(?, INTERVAL 35 DAY) AND DATEDIFF(created_at, start_date) < 7', [$office['id'], $today]);
 }
 
 /** Temas de oficina que algún asesor ya necesita y no tienen fecha. [[activity, [nombres]], …] */
@@ -1006,7 +1024,7 @@ function status_industrial(array $adv, array $s): ?array
 {
     $name = first_name($adv['name']);
     $f = $s['filtro'] ?? null;
-    if ($s['closed_weeks'] >= 3) {
+    if ($s['closed_weeks'] >= 3 && ($s['pre_weeks'] ?? 0) < 3) {
         $cp = checkpoint_industrial($adv, $s);
         if (!$cp['pass'] && ($adv['decision'] ?? null) !== 'continua') {
             return ['color' => 'rojo', 'rule' => 3, 'reason' => 'No cumple el punto de control de la Semana 3',
@@ -1021,7 +1039,7 @@ function status_industrial(array $adv, array $s): ?array
         return ['color' => 'amarillo', 'rule' => 'filtro', 'reason' => 'Repitió la Semana 2 y no completó su filtro',
             'action' => "$name repitió su Semana 2 y no completó su filtro. Habla con él o ella y decide si continúa."];
     }
-    if ($s['closed_weeks'] >= 1 && setting('red_s1_enabled') === '1' && !$s['week_has_activity'][1]) {
+    if ($s['closed_weeks'] >= 1 && ($s['pre_weeks'] ?? 0) < 1 && setting('red_s1_enabled') === '1' && !$s['week_has_activity'][1]) {
         return ['color' => 'rojo', 'rule' => 1, 'reason' => 'Cerró su Semana 1 sin actividad registrada',
             'action' => "Reúnete hoy con $name: cerró su Semana 1 sin registrar actividad."];
     }
@@ -1144,6 +1162,24 @@ function create_user(?int $officeId, string $name, string $email, string $passwo
     q('INSERT INTO users (office_id, name, email, password_hash, role) VALUES (?,?,?,?,?)',
         [$officeId, $name, mb_strtolower(trim($email)), password_hash($password, PASSWORD_DEFAULT), $role]);
     return (int)db()->lastInsertId();
+}
+
+/**
+ * Fecha de inicio para alguien que ya iba en el curso: la que hace que HOY le toque la Semana $week, Día $day
+ * con los días hábiles de su oficina. Regresa null si hoy es día de descanso en la oficina.
+ */
+function start_for_position(array $office, string $program, int $week, int $day): ?string
+{
+    $today = office_today($office);
+    $fake = ['id' => 0, 'start_date' => '', 'training_date' => null, 'workdays_override' => null, 'program' => $program, 'created_at' => $today . ' 00:00:00'];
+    for ($k = 0; $k <= 6; $k++) {
+        $cand = add_days($today, -7 * ($week - 1) - $k);
+        $fake['start_date'] = $cand;
+        $sch = build_schedule($fake, $office);
+        $c = $sch[$today] ?? null;
+        if ($c && $c['type'] === 'plan' && (int)$c['week'] === $week && in_array($day, $c['days'], true)) return $cand;
+    }
+    return null;
 }
 
 function create_advisor(array $office, string $name, string $phone, ?string $email, string $start, string $program = 'residencial'): int

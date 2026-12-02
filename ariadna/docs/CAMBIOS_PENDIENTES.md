@@ -157,6 +157,15 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (10):** sueltos en la carpeta de Ariadna: `videos.php` (nuevo), `admin_oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `app.php`, `hoy_view.php`, `layout.php`. Dentro de `assets`: `style.css`.
 
+## Actualización 15 (`ariadna_actualizacion_15.zip`)
+
+**Qué trae:**
+1. **Alta de alguien que ya iba en el curso:** en Alta de asesor, «¿Ya iba en el curso antes de darlo de alta?» → elige qué semana y qué día le toca hoy; la app calcula su fecha de inicio.
+2. **Lo anterior al alta no cuenta:** desde la fecha de alta (o de inicio, la que sea más tarde) se cuentan días sin registrar, citas con el TL, Retos y actividades. No hay semáforo rojo ni correos de semanas que ya habían terminado al darlo de alta (S1 sin actividad, mínimos de la S2, punto de control, filtro de Edalo). Si ya llevaba una semana o más, no se le asigna capacitación interna.
+3. **Playbooks:** pregunta nueva «Ya iba en el curso antes de darlo de alta».
+
+**Archivos (8):** sueltos en la carpeta de Ariadna: `oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `engine.php`, `cron_tasks.php`, `hoy_view.php`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |
