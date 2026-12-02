@@ -307,7 +307,8 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
         <option value="manual" <?= (int)$adv['training_manual'] ? 'selected' : '' ?>>Elegir fecha a mano</option>
       </select></label>
     <label>Fecha (si eliges a mano)<input type="date" name="training_date" value="<?= h($adv['training_date'] ?? '') ?>"></label>
-    <?php if (!$adv['training_date']): ?><p class="small" style="color:var(--terra-d)">Sin fecha de capacitación interna. Prográmala en Configuración.</p><?php endif; ?>
+    <?php if (!$adv['training_date'] && days_between($adv['start_date'], advisor_since($adv)) >= 7): ?><p class="small muted">Sin capacitación interna: ya iba en el curso cuando se dio de alta en Ariadna.</p>
+    <?php elseif (!$adv['training_date']): ?><p class="small" style="color:var(--terra-d)">Sin fecha de capacitación interna. Prográmala en Configuración.</p><?php endif; ?>
     <button class="btn btn-main">Guardar cambios</button>
   </form>
   <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
