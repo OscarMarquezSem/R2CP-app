@@ -99,14 +99,15 @@ function send_morning_reminder(array $adv, array $office, array $s): string
     $items = day_items($s['ctx'], ['office' => $office, 'sessions' => $s['sessions'], 'goal_contactos' => goal_for($s['goals'], $s['ctx']['week'], 'contactos')]);
     $name = first_name($adv['name']);
     $head = headline_activity($items);
-    $body = "Buen día, $name. Hoy te toca: $head. " . T('mail_first');
+    $afterT = $s['ctx']['type'] === 'plan' && after_training($s['schedule'], $s['ctx']['date']);
+    $body = "Buen día, $name. Hoy te toca: $head. " . ($afterT ? 'Ayer fue tu capacitación interna, por eso hoy sigues con el ' . ctx_label($s['ctx']) . ' de tu plan. ' : '') . T('mail_first');
     $list = '';
     foreach ($items as $it) {
         $extra = $it['session'] ? ' (' . time_label($it['session']['stime']) . ')' : '';
         $txt = $it['pending_session'] ? 'Pide a tu oficina tu sesión de: ' . $it['title'] : (kind_prefix($it['kind']) . $it['title'] . $extra);
         $list .= '<li>' . h($txt) . '</li>';
     }
-    $html = '<p>Buen día, ' . h($name) . '. Soy ' . h(P()['name']) . '. Hoy es tu Semana ' . (int)$s['ctx']['week'] . ' · ' . h(ctx_label($s['ctx'])) . ' y esto te toca:</p><ul>' . $list . '</ul>'
+    $html = '<p>Buen día, ' . h($name) . '. Soy ' . h(P()['name']) . '. Hoy es tu Semana ' . (int)$s['ctx']['week'] . ' · ' . h(ctx_label($s['ctx'])) . ' y esto te toca:</p>' . ($afterT ? '<p>Ayer fue tu capacitación interna, por eso hoy sigues con el ' . h(ctx_label($s['ctx'])) . ' de tu plan. No te atrasaste.</p>' : '') . '<ul>' . $list . '</ul>'
         . '<p>Cuando termines, cuéntame cómo te fue (menos de 2 minutos):</p>' . email_button(advisor_link($adv), 'Abrir mi día')
         . '<p>' . h(T('mail_sign')) . '<br>— ' . h(P()['name']) . ', tu Team Leader del ' . h(P()['course']) . '</p>';
     return notify_advisor($adv, $office, P()['name'] . ' · Tu día de hoy', $body, 'Tu día de hoy', $html, 'recordatorio');

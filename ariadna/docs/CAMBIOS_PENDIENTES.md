@@ -166,6 +166,15 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (8):** sueltos en la carpeta de Ariadna: `oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `engine.php`, `cron_tasks.php`, `hoy_view.php`.
 
+## Actualización 16 (`ariadna_actualizacion_16.zip`)
+
+**Qué trae:**
+1. **Día después de la capacitación interna:** la pantalla del asesor dice «El día hábil anterior fue tu capacitación interna, por eso hoy sigues con el Día N de tu plan. No te atrasaste…», y el recordatorio de la mañana lo explica también.
+2. **Detalle del asesor:** a quien ya iba en el curso al darse de alta ya no le sale en rojo «Sin fecha de capacitación interna».
+3. Versión 1.6.0 (para que los navegadores carguen los estilos nuevos).
+
+**Archivos (6):** suelto en la carpeta de Ariadna: `asesor.php`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

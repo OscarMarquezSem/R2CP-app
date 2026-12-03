@@ -51,6 +51,9 @@ function render_hoy(array $V): void
     elseif ($stats['finished'] && empty($V['ayer_mode'])) echo '<p class="hero-sub">Terminaste el curso ' . h(P()['course']) . '.</p>';
     elseif (!empty($V['ayer_mode'])) echo '<p class="hero-sub">Registrando ' . h(fecha_larga($V['date'])) . ' · Semana ' . (int)$week . ' · ' . h(ctx_label($ctx)) . '</p>';
     else echo '<p class="hero-sub">' . (!empty($ctx['repeat']) ? 'Repites tu Semana ' : 'Semana ') . (int)$week . ' · ' . h(ctx_label($ctx)) . '</p>';
+    if (empty($V['ayer_mode']) && $stats['started'] && !$stats['finished'] && $ctx && $ctx['type'] === 'plan' && !empty($stats['schedule']) && after_training($stats['schedule'], $ctx['date'])) {
+        echo '<p class="hero-note">El día hábil anterior fue tu capacitación interna, por eso hoy sigues con el ' . h(ctx_label($ctx)) . ' de tu plan. No te atrasaste: la capacitación cuenta como un día aparte.</p>';
+    }
     echo '<svg class="thread" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 60 0, 110 30, 170 14 S 280 4, 330 18 S 390 22, 400 10" fill="none" stroke="#B89860" stroke-width="2"/></svg></header>';
 
     if (!empty($V['celebrate'])) {

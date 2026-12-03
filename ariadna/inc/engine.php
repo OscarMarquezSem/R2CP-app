@@ -333,6 +333,18 @@ function ctx_label(array $ctx): string
     }
 }
 
+/** ¿El día hábil anterior a $date fue su capacitación interna? (para explicar por qué hoy sigue en ese día del plan) */
+function after_training(array $schedule, string $date): bool
+{
+    for ($d = add_days($date, -1), $i = 0; $i < 7; $d = add_days($d, -1), $i++) {
+        $c = $schedule[$d] ?? null;
+        if (!$c) return false;
+        if ($c['type'] === 'rest') continue;
+        return $c['type'] === 'training';
+    }
+    return false;
+}
+
 function routine_applies(array $ctx): bool
 {
     if ($ctx['type'] === 'catchup') return true;
