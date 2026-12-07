@@ -79,7 +79,7 @@ Pruebas automáticas (no usan Claude ni WhatsApp): `npm test`
 1. **Token permanente:** en el portafolio *Quiero Ser Asesor Inmobiliario* → *Usuarios del sistema* → crea un usuario administrador, asígnale la cuenta de WhatsApp y tu app, y genera un token con los permisos `whatsapp_business_messaging` y `whatsapp_business_management`. Ese token va en `WHATSAPP_TOKEN`.
 2. **Registrar el número con tu PIN de 6 dígitos:**
    ```bash
-   curl -X POST "https://graph.facebook.com/v23.0/1474334779094919/register" \
+   curl -X POST "https://graph.facebook.com/v25.0/1474334779094919/register" \
      -H "Authorization: Bearer $WHATSAPP_TOKEN" -H "Content-Type: application/json" \
      -d '{"messaging_product":"whatsapp","pin":"TU_PIN"}'
    ```
@@ -89,7 +89,7 @@ Pruebas automáticas (no usan Claude ni WhatsApp): `npm test`
    - Suscríbete al campo **messages**.
 4. **Suscribir la cuenta de WhatsApp a la app** (el ID de la cuenta está en WhatsApp Manager):
    ```bash
-   curl -X POST "https://graph.facebook.com/v23.0/ID_CUENTA_WHATSAPP/subscribed_apps" \
+   curl -X POST "https://graph.facebook.com/v25.0/1480595577587489/subscribed_apps" \
      -H "Authorization: Bearer $WHATSAPP_TOKEN"
    ```
 
