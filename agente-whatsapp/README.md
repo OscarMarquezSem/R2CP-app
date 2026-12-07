@@ -40,17 +40,19 @@ Edita `config/clientes.json`. Para un cliente nuevo, copia el bloque de `cancun-
 ```
 Hola {{1}} 👋 Soy el asistente de reclutamiento de {{2}}. Recibimos tus datos para la vacante de asesor inmobiliario. ¿Te comparto la información?
 ```
-Botones de respuesta rápida: `Sí, me interesa` y `Ahora no`.
+Encabezado de texto fijo (opcional): `Vacante de asesor inmobiliario`. Botones de respuesta rápida: `Sí, me interesa` y `Ahora no`.
 
 **2. `aviso_nuevo_candidato`** (categoría *Utilidad*). Es el aviso al gerente de la oficina.
 ```
-🔔 {{1}}
+🔔 Aviso del asistente de reclutamiento: {{1}}
+
 Candidato: {{2}}
 WhatsApp: {{3}}
 Detalle: {{4}}
 
-Escríbele directamente para confirmar.
+Escríbele directamente para confirmar la entrevista. Este aviso lo envía automáticamente el asistente de reclutamiento de Quiero Ser Asesor Inmobiliario.
 ```
+Meta rechaza plantillas que empiezan o terminan con una variable, o que tienen pocas palabras para sus variables.
 
 ## Probar en tu computadora (sin WhatsApp)
 
