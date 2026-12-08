@@ -6,11 +6,12 @@ import {
   guardarConversacion,
   normalizarTelefono,
   nuevaConversacion,
+  borrarConversacion,
   obtenerConversacion,
   todasLasConversaciones,
   yaProcesado,
 } from "./store.js";
-import { consultarGraph, firmaValida, marcarLeido } from "./whatsapp.js";
+import { consultarGraph, enviarTexto, firmaValida, marcarLeido } from "./whatsapp.js";
 import { iniciarRecordatorios } from "./recordatorios.js";
 import { horariosDisponibles, urlCalendario } from "./agenda.js";
 
@@ -60,6 +61,12 @@ export async function esperarColas(): Promise<void> {
 }
 
 async function procesar(telefono: string, p: Pendiente): Promise<void> {
+  // Para pruebas: "#reiniciar" borra la conversación de ese número y empieza de cero.
+  if (p.textos.some((t) => t.trim().toLowerCase() === "#reiniciar")) {
+    borrarConversacion(telefono);
+    await enviarTexto(telefono, "Conversación reiniciada. Escribe de nuevo como si fuera la primera vez.");
+    return;
+  }
   const c = obtenerConversacion(telefono) ?? nuevaConversacion(telefono);
   if (p.nombrePerfil) c.nombrePerfil = p.nombrePerfil;
   const texto = p.textos.join("\n");

@@ -23,7 +23,7 @@ export const config = {
 
   // Claude
   modelo: opcional("CLAUDE_MODEL", "claude-opus-5-5"),
-  esfuerzo: opcional("CLAUDE_EFFORT", "low") as "low" | "medium" | "high",
+  esfuerzo: opcional("CLAUDE_EFFORT", "medium") as "low" | "medium" | "high",
 
   // Seguridad del endpoint que usa Make para mandar leads de formularios
   clavePanel: opcional("CLAVE_PANEL"),

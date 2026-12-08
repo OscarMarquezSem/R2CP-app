@@ -78,6 +78,10 @@ export function guardarConversacion(c: Conversacion): void {
   fs.renameSync(temporal, archivo); // escritura atómica
 }
 
+export function borrarConversacion(telefono: string): void {
+  fs.rmSync(archivoDe(telefono), { force: true });
+}
+
 export function todasLasConversaciones(): Conversacion[] {
   const carpeta = carpetaConversaciones();
   if (!fs.existsSync(carpeta)) return [];
