@@ -12,6 +12,7 @@ import {
 } from "./store.js";
 import { consultarGraph, firmaValida, marcarLeido } from "./whatsapp.js";
 import { iniciarRecordatorios } from "./recordatorios.js";
+import { horariosDisponibles, urlCalendario } from "./agenda.js";
 
 // ---------------------------------------------------------------------------
 // Cola por candidato: junta mensajes seguidos y los procesa de uno en uno
@@ -220,6 +221,31 @@ export function crearApp() {
   });
 
   // Diagnóstico: estado del número en Meta y apps suscritas a la cuenta.
+  // Horarios que el agente ofrecería ahora mismo (para revisar que lee el calendario).
+  // Uso: /panel/horarios?clave=...&oficina=cancun-01
+  app.get("/panel/horarios", async (req, res) => {
+    if (!autorizado(req)) {
+      res.sendStatus(401);
+      return;
+    }
+    const oficina = buscarOficina(String(req.query.oficina ?? "")) ?? oficinasActivas()[0];
+    const agenda = oficina?.entrevista.agenda;
+    if (!oficina || !agenda) {
+      res.json({ error: "Esa oficina no tiene agenda configurada" });
+      return;
+    }
+    const { horarios, errorCalendario } = await horariosDisponibles(oficina, [], Date.now(), 30);
+    res.json({
+      oficina: oficina.id,
+      calendario: urlCalendario(agenda)
+        ? errorCalendario
+          ? `No se pudo leer: ${errorCalendario}`
+          : "Conectado y leído correctamente"
+        : `Falta la variable ${agenda.variableCalendario ?? "(sin variableCalendario)"}`,
+      horariosLibres: horarios.map((h) => h.etiqueta),
+    });
+  });
+
   // Uso: /panel/estado?clave=...&cuenta=ID_CUENTA_WHATSAPP
   app.get("/panel/estado", async (req, res) => {
     if (!autorizado(req)) {

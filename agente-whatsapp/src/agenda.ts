@@ -141,7 +141,7 @@ export interface ResultadoHorarios {
   errorCalendario?: string;
 }
 
-function urlCalendario(agenda: Agenda): string | undefined {
+export function urlCalendario(agenda: Agenda): string | undefined {
   return agenda.variableCalendario ? process.env[agenda.variableCalendario]?.trim() : undefined;
 }
 
