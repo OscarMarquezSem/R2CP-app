@@ -106,6 +106,9 @@ type RequestConCuerpo = Request & { cuerpoCrudo?: Buffer };
 
 export function crearApp() {
   const app = express();
+  // Fotos de las oficinas (WhatsApp las descarga desde aquí).
+  app.use("/fotos", express.static("config/fotos"));
+
   app.use(
     express.json({
       limit: "2mb",

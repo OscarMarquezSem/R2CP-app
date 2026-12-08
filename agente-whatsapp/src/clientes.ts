@@ -28,6 +28,9 @@ export interface Oficina {
     direccion: string;
     horarios: string; // p. ej. "lunes a viernes de 10:00 a 13:00"
     indicaciones?: string;
+    referencias?: string; // cómo llegar: "casa amarilla con dos pinos enfrente..."
+    mapa?: string; // link de Google Maps
+    foto?: string; // archivo dentro de config/fotos (jpg o png), p. ej. "cancun-01.jpg"
   };
   // A quién avisar cuando hay un candidato calificado o una duda sin respuesta.
   avisos: { nombre: string; whatsapp: string }[];

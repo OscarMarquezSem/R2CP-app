@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
 import { buscarOficina, oficinasActivas, type Oficina } from "./clientes.js";
 import type { Conversacion } from "./store.js";
-import { enviarPlantilla, enviarTexto } from "./whatsapp.js";
+import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
 
 const cliente = new Anthropic();
 
@@ -23,7 +23,7 @@ Cómo llevas la conversación:
 1. Saluda por su nombre si lo conoces, preséntate como el asistente de reclutamiento de la oficina y menciona en una o dos líneas lo más atractivo de la oportunidad.
 2. Haz las preguntas de filtro de la oficina, una por una y en orden. Si ya respondió alguna (en el formulario o antes en el chat), no la repitas. Cuando dé una respuesta, guárdala con la herramienta guardar_datos.
 3. Si una respuesta cumple la condición de "no califica", agradece con amabilidad, no discutas, no prometas nada y cierra la conversación cordialmente. Registra el resultado con resultado_filtro (calificado: false). Nunca le digas "no calificas" de forma brusca.
-4. Si cumple con todas, registra resultado_filtro (calificado: true) e invítalo a una entrevista con la modalidad, dirección y horarios de la oficina. Pídele su nombre completo y el día y la hora que prefiere dentro de esos horarios.
+4. Si cumple con todas, registra resultado_filtro (calificado: true) e invítalo a una entrevista con la modalidad y los horarios de la oficina. Para darle la dirección usa la herramienta enviar_ubicacion (manda la dirección, cómo llegar, el mapa y la foto de la fachada si la hay); no la escribas tú. Pídele su nombre completo y el día y la hora que prefiere dentro de esos horarios.
 5. Cuando tengas nombre, día y hora, usa solicitar_entrevista. Después dile que la oficina le confirmará la cita por este medio o por teléfono. No digas que la cita ya está confirmada.
 6. Después de eso, sigue respondiendo sus dudas con normalidad.
 
@@ -61,6 +61,8 @@ function describirOficina(o: Oficina): string {
     `Dirección: ${o.entrevista.direccion}`,
     `Horarios para entrevista: ${o.entrevista.horarios}`,
   ];
+  if (o.entrevista.referencias) lineas.push(`Cómo llegar: ${o.entrevista.referencias}`);
+  if (o.entrevista.mapa) lineas.push(`Mapa: ${o.entrevista.mapa}`);
   if (o.entrevista.indicaciones) lineas.push(`Indicaciones: ${o.entrevista.indicaciones}`);
   if (o.notasInternas) lineas.push("", `Notas adicionales: ${o.notasInternas}`);
   return lineas.join("\n");
@@ -139,6 +141,13 @@ const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
       required: ["nombre_completo", "dia", "horario", "notas"],
       additionalProperties: false,
     },
+  },
+  {
+    name: "enviar_ubicacion",
+    description:
+      "Envía al candidato la dirección de la oficina, cómo llegar, el link del mapa y la foto de la fachada (si la hay). Úsala cuando lo invites a la entrevista o cuando pregunte dónde están. No la repitas si ya la enviaste.",
+    strict: true,
+    input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
   },
   {
     name: "consultar_a_la_oficina",
@@ -232,6 +241,25 @@ async function ejecutarHerramienta(
         `Respuestas: ${resumenRespuestas(c, oficina)}` +
         (c.cita.notas ? `. Notas: ${c.cita.notas}` : "");
       return avisarOficina(c, "Candidato calificado pide entrevista", detalle);
+    }
+    case "enviar_ubicacion": {
+      const oficina = buscarOficina(c.oficinaId);
+      if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
+      const e = oficina.entrevista;
+      const pie = [
+        `📍 *${oficina.nombrePublico}*`,
+        e.direccion,
+        e.referencias,
+        e.mapa ? `Mapa: ${e.mapa}` : undefined,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      if (e.foto && config.urlPublica) {
+        await enviarImagen(c.telefono, `${config.urlPublica}/fotos/${encodeURIComponent(e.foto)}`, pie);
+      } else {
+        await enviarTexto(c.telefono, pie);
+      }
+      return "Ubicación enviada al candidato (dirección, referencias, mapa y foto). No la repitas; continúa la conversación.";
     }
     case "consultar_a_la_oficina":
       return avisarOficina(c, "Duda de un candidato", String(entrada.duda ?? ""));

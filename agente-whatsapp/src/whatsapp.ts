@@ -79,6 +79,19 @@ export async function enviarTexto(telefono: string, texto: string): Promise<void
   }
 }
 
+// Imagen por URL pública (jpg o png), con texto al pie.
+export async function enviarImagen(telefono: string, url: string, pie: string): Promise<void> {
+  if (config.modoPrueba) {
+    salidaPrueba(telefono, `(imagen ${url})\n${pie}`);
+    return;
+  }
+  await llamarGraph({
+    to: telefono,
+    type: "image",
+    image: { link: url, caption: pie.slice(0, 1024) },
+  });
+}
+
 // Las variables de plantilla no aceptan saltos de línea, tabuladores
 // ni más de 4 espacios seguidos.
 function limpiarVariable(valor: string): string {

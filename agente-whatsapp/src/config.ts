@@ -36,6 +36,12 @@ export const config = {
 
   // Modo prueba: no manda nada a WhatsApp, solo lo imprime en consola
   modoPrueba: opcional("MODO_PRUEBA", "false") === "true",
+
+  // Dirección pública del servidor (para que WhatsApp descargue las fotos).
+  // En Railway se toma sola de RAILWAY_PUBLIC_DOMAIN.
+  urlPublica:
+    opcional("URL_PUBLICA") ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : ""),
 };
 
 export function revisarConfiguracion(): string[] {

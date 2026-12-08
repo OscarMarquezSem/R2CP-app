@@ -89,3 +89,9 @@ test("reporte CSV protegido con clave", async () => {
   assert.equal(res.status, 200);
   assert.match(await res.text(), /Luis Pérez/);
 });
+
+test("sirve la foto de la oficina para WhatsApp", async () => {
+  const res = await fetch(`${base}/fotos/cancun-01.jpg`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type") ?? "", /image\/jpeg/);
+});
