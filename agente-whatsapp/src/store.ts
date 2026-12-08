@@ -18,7 +18,14 @@ export interface Conversacion {
   estado: Estado;
   respuestas: Record<string, string>;
   motivoResultado?: string;
-  cita?: { dia: string; horario: string; notas?: string };
+  cita?: {
+    dia: string; // texto, p. ej. "martes 8 de diciembre"
+    horario: string; // texto, p. ej. "12:00"
+    notas?: string;
+    inicio?: string; // fecha y hora local exacta, p. ej. "2026-12-08T12:00" (si hay agenda)
+    solicitada?: string; // cuándo la aceptó el candidato (ISO)
+    recordatorioEnviado?: string; // cuándo se le mandó el recordatorio (ISO)
+  };
   // Datos que llegaron del formulario (Meta / Tally vía Make)
   formulario?: { formularioId?: string; respuestas: Record<string, string>; recibido: string };
   // El contexto del formulario se agrega al primer mensaje del candidato

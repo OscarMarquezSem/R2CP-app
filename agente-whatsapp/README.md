@@ -6,12 +6,13 @@ Asistente de IA (Claude) que atiende a los candidatos de las campañas de **Quie
 
 1. **Recibe** a los candidatos que escriben por WhatsApp (anuncios, link de la web) y a los que **llenan un formulario** (Meta o Tally, vía Make). A estos últimos les escribe primero con una plantilla.
 2. **Identifica la oficina** (cliente) por el formulario, el anuncio o la ciudad que menciona el candidato.
-3. **Da información breve** de la oportunidad, con los datos de esa oficina y sin inventar nada.
-4. **Filtra** con las preguntas de la oficina (por ejemplo: ¿aceptas trabajar solo por comisión?).
-5. Si el candidato califica, **pide su nombre y su preferencia de día y hora** para la entrevista presencial.
-6. **Avisa por WhatsApp al gerente de la oficina** con el resumen del candidato y un link para escribirle.
-7. Si el candidato pregunta algo que no sabe, o pide hablar con una persona, **le avisa a la oficina**.
-8. Guarda todo, y puedes **descargar un reporte CSV** de candidatos.
+3. **Vende la oportunidad** con el tono de los `mensajesModelo` de la oficina, se interesa por la persona y no inventa nada.
+4. **Filtra** dentro de la plática con las preguntas de la oficina (por ejemplo: ¿aceptas trabajar solo por comisión?).
+5. Si el candidato califica, **le propone una hora concreta** para la entrevista (hoy si se puede, si no mañana), leyendo el Google Calendar de quien entrevista. Si no puede, le ofrece la siguiente.
+6. Cuando acepta, le manda **la foto de la fachada, la dirección y el mapa**, y **avisa por WhatsApp a quien entrevista** para que confirme.
+7. Cuando quien entrevista **agrega la cita a su Google Calendar**, el asistente le manda al candidato un **recordatorio la tarde anterior** (18:00).
+8. Si el candidato pregunta algo que no sabe, o pide hablar con una persona, **le avisa a la oficina**.
+9. Guarda todo, y puedes **descargar un reporte CSV** de candidatos.
 
 ## Estructura
 
@@ -20,6 +21,8 @@ Asistente de IA (Claude) que atiende a los candidatos de las campañas de **Quie
 | `config/clientes.json` | **Lo que editas tú**: una entrada por oficina (qué ofrece, preguntas de filtro, dudas frecuentes, dirección, horarios, a quién avisar) |
 | `src/agente.ts` | Instrucciones del agente y sus herramientas |
 | `src/server.ts` | Servidor: webhook de WhatsApp, entrada de leads de Make y reporte |
+| `src/agenda.ts` | Lee Google Calendar y calcula los horarios libres |
+| `src/recordatorios.ts` | Manda el recordatorio de la entrevista |
 | `src/whatsapp.ts` | Envío de mensajes y plantillas por la API de WhatsApp |
 | `scripts/simular.ts` | Simulador para platicar con el agente desde la terminal |
 
@@ -31,6 +34,14 @@ Edita `config/clientes.json`. Para un cliente nuevo, copia el bloque de `cancun-
 - `avisos`: WhatsApp del gerente con formato `52` + 10 dígitos (ejemplo: `529981234567`).
 - `origen.formularios`: IDs de los formularios de Meta de ese cliente (los manda Make).
 - `origen.palabrasClave`: ciudades o palabras que, si aparecen en el primer mensaje, llevan a esa oficina.
+- `mensajesModelo`: los mensajes que la oficina ya usa (primer contacto, agendar, ubicación, recordatorio). El agente copia su tono y sus argumentos.
+- `entrevista.agenda`: días (1 = lunes … 7 = domingo), horas de inicio, duración, anticipación mínima y cuántos días adelante ofrecer. `variableCalendario` es el **nombre** de la variable de Railway donde va la dirección secreta iCal de Google Calendar (nunca la dirección misma en este archivo). Sin esa variable, el agente ofrece horarios solo con las reglas de la agenda.
+
+### Conectar Google Calendar (solo lectura)
+
+Google Calendar → ⚙️ **Configuración** → en la columna izquierda, bajo *Configuración de mis calendarios*, tu calendario → **Integrar el calendario** → **Dirección secreta en formato iCal** → copiar. En Railway, agrégala como variable con el nombre de `variableCalendario` (por ejemplo `CALENDARIO_CANCUN`). Es secreta: quien la tenga puede ver tu agenda.
+
+El agente no ofrece horarios en los que tengas un evento (los eventos marcados como *Disponible* no bloquean), y aparta por 24 horas los que otro candidato ya aceptó mientras los confirmas.
 
 ## Plantillas que hay que crear en WhatsApp Manager
 
@@ -52,6 +63,12 @@ Detalle: {{4}}
 
 Escríbele directamente para confirmar la entrevista. Este aviso lo envía automáticamente el asistente de reclutamiento de Quiero Ser Asesor Inmobiliario.
 ```
+**3. `recordatorio_entrevista`** (categoría *Utilidad*). Recordatorio al candidato la tarde anterior.
+```
+Hola {{1}}, te recuerdo tu entrevista de {{2}} a las {{3}} en {{4}}. Te comparto de nuevo la ubicación para llegar: {{5}} ¡Te esperamos!
+```
+Ejemplos: `Ana`, `mañana jueves, 10 de diciembre`, `12:00`, `Top Properties Bienes Raíces`, `https://maps.app.goo.gl/...`.
+
 Meta rechaza plantillas que empiezan o terminan con una variable, o que tienen pocas palabras para sus variables.
 
 ## Probar en tu computadora (sin WhatsApp)

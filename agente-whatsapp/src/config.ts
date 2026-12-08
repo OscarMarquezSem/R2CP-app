@@ -18,6 +18,7 @@ export const config = {
   // Plantillas aprobadas en WhatsApp Manager
   plantillaBienvenida: opcional("PLANTILLA_BIENVENIDA", "bienvenida_candidato"),
   plantillaAvisoOficina: opcional("PLANTILLA_AVISO_OFICINA", "aviso_nuevo_candidato"),
+  plantillaRecordatorio: opcional("PLANTILLA_RECORDATORIO", "recordatorio_entrevista"),
   idiomaPlantillas: opcional("IDIOMA_PLANTILLAS", "es_MX"),
 
   // Claude

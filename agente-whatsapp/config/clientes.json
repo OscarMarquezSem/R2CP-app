@@ -55,11 +55,32 @@
       "entrevista": {
         "modalidad": "presencial, en la oficina",
         "direccion": "Av. 127, SM 316, MZ 18, LT 59, Gran Santa Fe, Cancún, Q. Roo",
-        "horarios": "Solo de lunes a viernes, entre 10:00 y 15:00 (la última cita empieza a las 3:00 pm). No hay entrevistas en fin de semana ni por la tarde. Pregunta al candidato qué día entre semana y a qué hora dentro de ese horario le acomoda; quien entrevista le escribirá por WhatsApp para proponerle y confirmar día y hora.",
-        "indicaciones": "No prometas un día ni una hora: la cita se confirma directamente con quien entrevista. Si el candidato pide sábado, domingo o una hora antes de las 10:00 o después de las 15:00, explícale con amabilidad el horario y pídele otra opción entre semana.",
+        "horarios": "Lunes a viernes, con citas que empiezan entre 10:00 y 15:00 (cada hora). No hay entrevistas en fin de semana ni por la tarde.",
+        "indicaciones": "La entrevista es presencial y dura unos 45 minutos. Propón horarios concretos con consultar_horarios: hoy si se puede, si no mañana. Quien entrevista confirma la cita por este mismo WhatsApp.",
         "referencias": "Estamos sobre la Av. 127, a 100 m de Gelatto Café, del mismo lado de la acera en Gran Santa Fe, con dirección a Las Torres. Casa amarilla con dos pinos enfrente, número 59 junto a la puerta. Estamos casi enfrente del primer retorno.",
         "mapa": "https://maps.app.goo.gl/6Q8BuPoPKq6dy3X9A",
-        "foto": "cancun-01.jpg"
+        "foto": "cancun-01.jpg",
+        "agenda": {
+          "variableCalendario": "CALENDARIO_CANCUN",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "horas": [
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00"
+          ],
+          "duracionMinutos": 60,
+          "anticipacionMinimaHoras": 2,
+          "diasAdelante": 7
+        }
       },
       "avisos": [
         {
@@ -77,7 +98,13 @@
           "playa del carmen"
         ]
       },
-      "notasInternas": ""
+      "notasInternas": "",
+      "mensajesModelo": {
+        "primerContacto": "Hola [nombre], gracias por completar el registro. Somos una oficina inmobiliaria establecida y estamos buscando asesores inmobiliarios con o sin experiencia. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?",
+        "agendar": "¡Excelente, [nombre]! El siguiente paso es agendar una entrevista en la oficina. Ahí te explicaremos cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes el [día] a las [hora]?",
+        "ubicacion": "Te comparto la dirección y el link de Google Maps para llegar.",
+        "recordatorio": "Hola [nombre], te recuerdo tu entrevista de mañana [día] a las [hora] en [oficina]. Te comparto de nuevo la ubicación: [link]. ¡Te esperamos!"
+      }
     }
   ]
 }

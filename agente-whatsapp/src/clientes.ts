@@ -10,6 +10,17 @@ export interface PreguntaFiltro {
   descalificaSi?: string;
 }
 
+export interface Agenda {
+  // Nombre de la variable de entorno con la "dirección secreta en formato iCal"
+  // del Google Calendar de quien entrevista (es secreta: no va en este archivo).
+  variableCalendario?: string;
+  dias: number[]; // días con entrevistas: 1 = lunes … 7 = domingo
+  horas: string[]; // horas de inicio posibles, p. ej. ["10:00", "11:00"]
+  duracionMinutos: number; // tiempo que se aparta por entrevista
+  anticipacionMinimaHoras: number; // no ofrecer horarios antes de este margen
+  diasAdelante: number; // hasta cuántos días adelante buscar
+}
+
 export interface Oficina {
   id: string;
   activa: boolean;
@@ -31,6 +42,9 @@ export interface Oficina {
     referencias?: string; // cómo llegar: "casa amarilla con dos pinos enfrente..."
     mapa?: string; // link de Google Maps
     foto?: string; // archivo dentro de config/fotos (jpg o png), p. ej. "cancun-01.jpg"
+    entrevistador?: string; // nombre de quien entrevista, p. ej. "Óscar"
+    // Agenda: si está, el agente propone horarios concretos (hoy o mañana) en lugar de preguntar.
+    agenda?: Agenda;
   };
   // A quién avisar cuando hay un candidato calificado o una duda sin respuesta.
   avisos: { nombre: string; whatsapp: string }[];
@@ -39,6 +53,13 @@ export interface Oficina {
     formularios?: string[]; // IDs de formularios de Meta (los manda Make)
     anuncios?: string[]; // IDs de anuncios que abren WhatsApp
     palabrasClave?: string[]; // texto en el primer mensaje, p. ej. "cancún"
+  };
+  // Mensajes que la oficina ya usa con sus candidatos; el agente los toma como base del tono.
+  mensajesModelo?: {
+    primerContacto?: string;
+    agendar?: string;
+    ubicacion?: string;
+    recordatorio?: string;
   };
   notasInternas?: string; // instrucciones extra para el agente
 }

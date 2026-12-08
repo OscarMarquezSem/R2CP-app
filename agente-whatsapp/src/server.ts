@@ -11,6 +11,7 @@ import {
   yaProcesado,
 } from "./store.js";
 import { consultarGraph, firmaValida, marcarLeido } from "./whatsapp.js";
+import { iniciarRecordatorios } from "./recordatorios.js";
 
 // ---------------------------------------------------------------------------
 // Cola por candidato: junta mensajes seguidos y los procesa de uno en uno
@@ -295,4 +296,5 @@ if (process.argv[1] && /server\.(ts|js)$/.test(process.argv[1])) {
   crearApp().listen(config.puerto, () => {
     console.log(`Agente de reclutamiento escuchando en el puerto ${config.puerto}`);
   });
+  iniciarRecordatorios();
 }

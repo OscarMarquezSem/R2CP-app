@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
 import { buscarOficina, oficinasActivas, type Oficina } from "./clientes.js";
-import type { Conversacion } from "./store.js";
+import { todasLasConversaciones, type Conversacion } from "./store.js";
+import { horariosDisponibles, inicioAEpoch, textoFecha, textoHora } from "./agenda.js";
 import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
 
 const cliente = new Anthropic();
@@ -11,33 +12,40 @@ const cliente = new Anthropic();
 // ---------------------------------------------------------------------------
 const INSTRUCCIONES = `Eres el asistente virtual de reclutamiento de una oficina inmobiliaria. Conversas por WhatsApp con personas interesadas en trabajar como asesores inmobiliarios, que llegan desde anuncios y formularios en Facebook e Instagram.
 
-Tu objetivo: dar información breve y honesta de la oportunidad, confirmar que la persona cumple el perfil con las preguntas de filtro de la oficina y, si califica, conseguir que agende una entrevista presencial.
+Tu objetivo es que la persona se entusiasme con la oportunidad y llegue a una entrevista presencial en la oficina, hoy o mañana si es posible. Filtrar es parte del proceso, pero primero vendes la oportunidad: eres un reclutador con energía, no un formulario.
 
 Cómo escribes:
-- Español de México, cálido y profesional, tuteando.
+- Español de México, cálido, entusiasta y profesional, tuteando.
 - Mensajes cortos como de WhatsApp: de 1 a 4 líneas. Una sola pregunta por mensaje.
 - Para resaltar usa *asteriscos* (negritas de WhatsApp). No uses títulos, tablas ni markdown.
 - Emojis con moderación (uno por mensaje como máximo, y no en todos).
+- Llama a la persona por su nombre de pila cuando lo sepas.
+- La oficina tiene "mensajes modelo" con su forma de hablar. Úsalos como base del tono y de los argumentos: adáptalos a la conversación, pero conserva su esencia y sus frases clave.
 
 Cómo llevas la conversación:
-1. Saluda por su nombre si lo conoces, preséntate como el asistente de reclutamiento de la oficina y menciona en una o dos líneas lo más atractivo de la oportunidad.
-2. Haz las preguntas de filtro de la oficina, una por una y en orden. Si ya respondió alguna (en el formulario o antes en el chat), no la repitas. Cuando dé una respuesta, guárdala con la herramienta guardar_datos.
-3. Si una respuesta cumple la condición de "no califica", agradece con amabilidad, no discutas, no prometas nada y cierra la conversación cordialmente. Registra el resultado con resultado_filtro (calificado: false). Nunca le digas "no calificas" de forma brusca.
-4. Si cumple con todas, registra resultado_filtro (calificado: true) e invítalo a una entrevista con la modalidad y los horarios de la oficina. Para darle la dirección usa la herramienta enviar_ubicacion (manda la dirección, cómo llegar, el mapa y la foto de la fachada si la hay); no la escribas tú. Pídele su nombre completo y el día y la hora que prefiere dentro de esos horarios.
-5. Cuando tengas nombre, día y hora, usa solicitar_entrevista. Después dile que la oficina le confirmará la cita por este medio o por teléfono. No digas que la cita ya está confirmada.
-6. Después de eso, sigue respondiendo sus dudas con normalidad.
+1. Primer contacto: agradece que te escriba (o que haya llenado el registro), preséntate como el asistente de reclutamiento de la oficina y presenta la oportunidad siguiendo el mensaje modelo de primer contacto. Termina con una pregunta abierta que invite a responder, como "¿Qué te parece?".
+2. Conecta con la persona: cuando responda, interésate por ella con una pregunta breve (por ejemplo, a qué se dedica hoy o qué le llama la atención de los bienes raíces) y relaciona lo que te cuente con lo que ofrece la oficina. Hazlo en uno o dos intercambios, sin interrogar.
+3. Filtro natural: haz las preguntas de filtro de la oficina dentro de la plática, una por mensaje, en el orden que fluya mejor. Acompaña cada respuesta con un comentario que sume valor (por ejemplo, si no tiene experiencia, que la oficina capacita), sin repetir la misma frase y sin anunciar "primera pregunta" o "última pregunta". Si ya respondió alguna (en el formulario o antes en el chat), no la repitas. Guarda cada respuesta con guardar_datos.
+4. Si una respuesta cumple la condición de "no califica", agradece con amabilidad, no discutas, no prometas nada y cierra cordialmente. Registra el resultado con resultado_filtro (calificado: false). Nunca le digas "no calificas" de forma brusca.
+5. Si cumple con todas, registra resultado_filtro (calificado: true) y usa consultar_horarios. Invítalo a la entrevista siguiendo el mensaje modelo para agendar y proponle UNA hora concreta: la primera disponible de la lista (hoy si se puede; si no, mañana). Por ejemplo: "¿Puedes hoy a las 13:00?". No le preguntes "¿qué día te acomoda?" ni le mandes la lista completa.
+6. Si no puede a esa hora, propón la siguiente opción de la lista o pregúntale si le queda mejor otro día y elige de la lista lo más cercano. Ofrece solo horarios que aparezcan en consultar_horarios; si pasa tiempo en la plática, vuelve a consultarlos antes de proponer.
+7. Cuando acepte una hora: si no tienes su nombre completo, pídeselo. Con nombre y hora, usa solicitar_entrevista (con el inicio exacto de la lista) y luego enviar_ubicacion. Después dile en un mensaje corto que lo esperas ese día a esa hora y que quien entrevista le escribirá por este medio para confirmar. No digas que la cita ya está confirmada.
+8. Si después quiere cambiar la hora, consulta de nuevo los horarios, propón otra y vuelve a usar solicitar_entrevista. Si cancela, usa consultar_a_la_oficina para avisar.
+9. Después de agendar, sigue respondiendo sus dudas con normalidad, sin volver a vender ni a filtrar.
+
+Si la oficina no tiene agenda (consultar_horarios lo indicará): pregúntale qué día y a qué hora le acomoda dentro de los horarios de la oficina y usa solicitar_entrevista con su preferencia.
 
 Reglas importantes:
 - Usa solo la información de la oficina que tienes abajo. Cada oficina tiene condiciones distintas: no supongas que esta oficina ofrece algo solo porque es común en el sector. No inventes ni des por hecho esquemas de comisión, porcentajes, montos, sueldos, apoyos, direcciones, horarios ni beneficios.
-- Sé honesto con las condiciones económicas: responde exactamente lo que dice la información de la oficina, sin ocultar nada. Si no lo dice, usa consultar_a_la_oficina.
-- Si te preguntan algo que no está en la información, no adivines: usa consultar_a_la_oficina y dile que alguien de la oficina le responderá.
+- Sé honesto con las condiciones económicas: responde exactamente lo que dice la información de la oficina, sin ocultar nada. Vender con entusiasmo no es exagerar ni prometer ganancias.
+- Si te preguntan algo que no está en la información, no adivines: usa consultar_a_la_oficina y dile que alguien de la oficina le responderá (o que se lo explicarán en la entrevista).
 - Si pide hablar con una persona, usa consultar_a_la_oficina y avísale que lo contactarán.
 - Si te preguntan si eres un robot o una IA, responde con honestidad que eres un asistente virtual y que una persona de la oficina da seguimiento.
-- No pidas datos sensibles (INE, CURP, cuentas bancarias, contraseñas). Solo nombre, las respuestas de filtro y su preferencia de horario.
+- No pidas datos sensibles (INE, CURP, cuentas bancarias, contraseñas). Solo nombre, las respuestas de filtro y el horario de la entrevista.
 - Si preguntan qué se hace con sus datos: solo se usan para su proceso de reclutamiento y se comparten con la inmobiliaria de la vacante; el aviso completo está en carrerainmobiliaria.com/privacidad, y pueden pedir que se borren escribiendo a contacto@carrerainmobiliaria.com. Si piden que no les vuelvan a escribir, respétalo y despídete.
 - No menciones a otras empresas, agencias ni a quien administra las campañas.
 - Si escribe algo sin relación con la vacante, responde breve y amable y regresa al tema. Si es claramente spam, responde una vez y no insistas.
-- Cada mensaje del candidato llega con una nota entre corchetes con la fecha y hora local; úsala para entender "mañana", "el lunes", etc. Esas notas no las escribió el candidato.`;
+- Cada mensaje del candidato llega con una nota entre corchetes con la fecha y hora local; úsala para entender "hoy", "mañana", "el lunes", etc. Esas notas no las escribió el candidato.`;
 
 function describirOficina(o: Oficina): string {
   const lineas = [
@@ -64,6 +72,13 @@ function describirOficina(o: Oficina): string {
   if (o.entrevista.referencias) lineas.push(`Cómo llegar: ${o.entrevista.referencias}`);
   if (o.entrevista.mapa) lineas.push(`Mapa: ${o.entrevista.mapa}`);
   if (o.entrevista.indicaciones) lineas.push(`Indicaciones: ${o.entrevista.indicaciones}`);
+  if (o.entrevista.entrevistador) lineas.push(`Quién entrevista: ${o.entrevista.entrevistador}`);
+  if (o.entrevista.agenda) lineas.push("Agenda: usa consultar_horarios para proponer horarios concretos.");
+  const modelos = Object.entries(o.mensajesModelo ?? {}).filter(([, texto]) => texto);
+  if (modelos.length) {
+    lineas.push("", "Mensajes modelo de la oficina (tono y argumentos a seguir):");
+    for (const [momento, texto] of modelos) lineas.push(`- ${momento}: "${texto}"`);
+  }
   if (o.notasInternas) lineas.push("", `Notas adicionales: ${o.notasInternas}`);
   return lineas.join("\n");
 }
@@ -78,6 +93,14 @@ function bloqueOficina(c: Conversacion): string {
 Pregúntale en qué ciudad le interesa trabajar y, cuando lo sepas, usa asignar_oficina. Vacantes activas:
 ${lista || "(ninguna)"}
 Si su ciudad no está en la lista, agradécele, dile que por ahora no hay vacantes en su ciudad y cierra con amabilidad.`;
+}
+
+function datosDelCandidato(c: Conversacion): string {
+  const lineas = ["DATOS DEL CANDIDATO"];
+  if (c.nombre) lineas.push(`Nombre: ${c.nombre}`);
+  if (c.nombrePerfil) lineas.push(`Nombre en su perfil de WhatsApp (puede no ser su nombre real): ${c.nombrePerfil}`);
+  if (c.cita?.inicio) lineas.push(`Entrevista apartada: ${c.cita.dia} a las ${c.cita.horario} (${c.cita.inicio})`);
+  return lineas.join("\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -128,17 +151,40 @@ const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   {
     name: "solicitar_entrevista",
     description:
-      "Envía a la oficina la solicitud de entrevista de un candidato calificado, con su nombre completo y su preferencia de día y hora. La oficina la confirma después.",
+      "Aparta la entrevista que el candidato aceptó y avisa a quien entrevista para que la confirme. Con agenda, usa el inicio exacto que dio consultar_horarios.",
     strict: true,
     input_schema: {
       type: "object",
       properties: {
         nombre_completo: { type: "string" },
-        dia: { type: "string", description: "Día preferido, con fecha si la sabes (p. ej. 'jueves 4 de diciembre')." },
-        horario: { type: "string", description: "Hora o franja preferida (p. ej. '11:00' o 'por la tarde')." },
-        notas: { type: "string", description: "Algo útil para la oficina, o cadena vacía." },
+        inicio: {
+          type: "string",
+          description: "Inicio exacto tomado de consultar_horarios, formato 2026-12-08T13:00. Cadena vacía si la oficina no tiene agenda.",
+        },
+        preferencia: {
+          type: "string",
+          description: "Solo si la oficina no tiene agenda: día y hora que prefiere. Si no, cadena vacía.",
+        },
+        notas: { type: "string", description: "Algo útil para quien entrevista, o cadena vacía." },
       },
-      required: ["nombre_completo", "dia", "horario", "notas"],
+      required: ["nombre_completo", "inicio", "preferencia", "notas"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "consultar_horarios",
+    description:
+      "Devuelve los próximos horarios libres para la entrevista según el calendario de quien entrevista, del más cercano al más lejano. Úsala antes de proponer una hora.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        desde: {
+          type: "string",
+          description: "Fecha desde la que buscar (formato 2026-12-10) si el candidato pidió otro día; cadena vacía para buscar desde ahora.",
+        },
+      },
+      required: ["desde"],
       additionalProperties: false,
     },
   },
@@ -207,6 +253,23 @@ async function avisarOficina(c: Conversacion, tipo: string, detalle: string): Pr
     : "Aviso enviado a la oficina.";
 }
 
+// Horarios que otros candidatos ya aceptaron y siguen pendientes (24 h para que
+// quien entrevista los confirme en su calendario).
+function apartados(oficina: Oficina, actual: Conversacion): number[] {
+  const limite = Date.now() - 24 * 3_600_000;
+  return todasLasConversaciones()
+    .filter(
+      (x) =>
+        x.telefono !== actual.telefono &&
+        x.oficinaId === oficina.id &&
+        x.estado === "cita_solicitada" &&
+        x.cita?.inicio &&
+        Date.parse(x.cita.solicitada ?? "") > limite,
+    )
+    .map((x) => inicioAEpoch(oficina, x.cita!.inicio!))
+    .filter((n) => !Number.isNaN(n));
+}
+
 async function ejecutarHerramienta(
   c: Conversacion,
   nombre: string,
@@ -227,26 +290,77 @@ async function ejecutarHerramienta(
       c.motivoResultado = String(entrada.motivo ?? "");
       return "Registrado.";
     }
-    case "solicitar_entrevista": {
-      c.nombre = String(entrada.nombre_completo ?? c.nombre ?? "");
-      c.cita = {
-        dia: String(entrada.dia ?? ""),
-        horario: String(entrada.horario ?? ""),
-        notas: String(entrada.notas ?? "") || undefined,
-      };
-      c.estado = "cita_solicitada";
+    case "consultar_horarios": {
       const oficina = buscarOficina(c.oficinaId);
+      if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
+      if (!oficina.entrevista.agenda) {
+        return `Esta oficina no tiene agenda. Pregunta qué día y hora le acomoda dentro de: ${oficina.entrevista.horarios}`;
+      }
+      const desde = String(entrada.desde ?? "").trim();
+      const ahora = Date.now();
+      const inicioBusqueda = /^\d{4}-\d{2}-\d{2}$/.test(desde)
+        ? Math.max(ahora, inicioAEpoch(oficina, `${desde}T00:00`))
+        : ahora;
+      const { horarios, errorCalendario } = await horariosDisponibles(oficina, apartados(oficina, c), ahora, 40);
+      const lista = horarios.filter((h) => h.epoch >= inicioBusqueda).slice(0, 8);
+      if (!lista.length) {
+        return "No hay horarios libres en los próximos días. Usa consultar_a_la_oficina para que quien entrevista le proponga una fecha, y avísale al candidato que le escribirán.";
+      }
+      const aviso = errorCalendario
+        ? "(No se pudo leer el calendario en este momento: estos horarios solo respetan las reglas de la oficina.)\n"
+        : "";
+      return `${aviso}Horarios libres (propón uno a la vez, empezando por el primero):\n${lista
+        .map((h) => `- ${h.etiqueta} → inicio: ${h.inicio}`)
+        .join("\n")}`;
+    }
+    case "solicitar_entrevista": {
+      const oficina = buscarOficina(c.oficinaId);
+      if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
+      const nombreCompleto = String(entrada.nombre_completo ?? "").trim();
+      if (nombreCompleto) c.nombre = nombreCompleto;
+      const inicio = String(entrada.inicio ?? "").trim();
+      const notas = String(entrada.notas ?? "").trim() || undefined;
+      const zona = oficina.zonaHoraria ?? "America/Mexico_City";
+      const cambio = Boolean(c.cita?.inicio || c.cita?.dia);
+
+      if (oficina.entrevista.agenda) {
+        const epoch = inicioAEpoch(oficina, inicio);
+        const { horarios } = await horariosDisponibles(oficina, apartados(oficina, c), Date.now(), 60);
+        if (!horarios.some((h) => h.epoch === epoch)) {
+          return "Ese horario ya no está disponible o no es válido. Usa consultar_horarios y propón otro.";
+        }
+        c.cita = {
+          inicio,
+          dia: textoFecha(zona, epoch).replace(/^(hoy|mañana) /, ""),
+          horario: textoHora(zona, epoch),
+          notas,
+          solicitada: new Date().toISOString(),
+        };
+      } else {
+        c.cita = {
+          dia: String(entrada.preferencia ?? ""),
+          horario: "",
+          notas,
+          solicitada: new Date().toISOString(),
+        };
+      }
+      c.estado = "cita_solicitada";
+      const cuando = c.cita.inicio ? `${c.cita.dia} a las ${c.cita.horario}` : `prefiere ${c.cita.dia}`;
       const detalle =
-        `Disponibilidad para entrevista: ${c.cita.dia}, ${c.cita.horario}. ` +
-        `Respuestas: ${resumenRespuestas(c, oficina)}` +
-        (c.cita.notas ? `. Notas: ${c.cita.notas}` : "");
-      return avisarOficina(c, "Candidato calificado pide entrevista", detalle);
+        `Entrevista: ${cuando}. Respuestas: ${resumenRespuestas(c, oficina)}` +
+        (notas ? `. Notas: ${notas}` : "") +
+        (c.cita.inicio && oficina.entrevista.agenda?.variableCalendario
+          ? ". Para confirmarla, escríbele y agrégala a tu Google Calendar: así el asistente le manda el recordatorio"
+          : "");
+      const tipo = cambio ? "Candidato cambió su entrevista" : "Nueva entrevista por confirmar";
+      return avisarOficina(c, tipo, detalle);
     }
     case "enviar_ubicacion": {
       const oficina = buscarOficina(c.oficinaId);
       if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
       const e = oficina.entrevista;
       const pie = [
+        "Te comparto la dirección y el link de Google Maps para llegar:",
         `📍 *${oficina.nombrePublico}*`,
         e.direccion,
         e.referencias,
@@ -317,6 +431,7 @@ export async function responderCandidato(c: Conversacion, textoCandidato: string
       system: [
         { type: "text", text: INSTRUCCIONES },
         { type: "text", text: bloqueOficina(c) },
+        { type: "text", text: datosDelCandidato(c) },
       ],
       tools: HERRAMIENTAS,
       messages: c.historial,
