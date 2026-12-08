@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
 import { buscarOficina, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
 import { todasLasConversaciones, type Conversacion } from "./store.js";
+import { formatearMensaje } from "./formato.js";
 import { horariosDisponibles, inicioAEpoch, textoFecha, textoHora } from "./agenda.js";
 import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
 
@@ -18,7 +19,7 @@ LO MÁS IMPORTANTE: QUE SUENE A PERSONA
 Escribe exactamente como escribe un reclutador mexicano con buena vibra desde su celular:
 - Mensajes cortos: 1 a 3 renglones. Nada de párrafos largos, listas, viñetas ni títulos.
 - Una sola idea y una sola pregunta por mensaje. Nunca pidas dos datos en el mismo mensaje.
-- Si necesitas decir dos cosas, sepáralas con una línea en blanco: cada bloque se manda como un mensaje aparte (máximo 2 bloques).
+- Separa las ideas en párrafos cortos con una línea en blanco entre ellos, como en los diálogos de ejemplo. La pregunta con la que cierras va siempre en su propio párrafo.
 - Tutea, con calidez y naturalidad: "¡Excelente!", "Qué bien", "Perfecto", "Claro que sí". Varía las expresiones; no repitas la misma muletilla.
 - Negritas (*así*) casi nunca; como máximo una por mensaje y solo si de verdad ayuda. Emojis: pocos (uno cada dos o tres mensajes).
 - No hagas resúmenes de beneficios ni "vendas" con folleto. Cuenta una cosa a la vez y solo cuando venga al caso o te pregunten.
@@ -112,7 +113,7 @@ function describirOficina(o: Oficina): string {
   if (o.dialogoModelo) {
     lineas.push(
       "",
-      "DIÁLOGO MODELO DE LA OFICINA. Así quiere la oficina que suene la plática: imita su tono, su ritmo y sus frases. Las horas del ejemplo son ilustrativas; propón siempre las de la agenda. Una línea en blanco dentro de tu respuesta = mensaje aparte.",
+      "DIÁLOGO MODELO DE LA OFICINA. Así quiere la oficina que suene la plática: imita su tono, su ritmo y sus frases. Las horas del ejemplo son ilustrativas; propón siempre las de la agenda. Respeta sus saltos de párrafo.",
       o.dialogoModelo,
     );
   }
@@ -460,19 +461,6 @@ function notaFecha(c: Conversacion): string {
   return `[${fecha}]`;
 }
 
-// Cada bloque separado por una línea en blanco se manda como un mensaje aparte,
-// con una pausa breve, como escribe una persona. Máximo 3 mensajes.
-async function enviarEnBurbujas(telefono: string, texto: string): Promise<void> {
-  const bloques = texto.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  if (bloques.length > 3) bloques.splice(2, bloques.length, bloques.slice(2).join("\n\n"));
-  for (let i = 0; i < bloques.length; i++) {
-    if (i > 0 && !config.modoPrueba) {
-      await new Promise((r) => setTimeout(r, Math.min(3500, 800 + bloques[i].length * 25)));
-    }
-    await enviarTexto(telefono, bloques[i]);
-  }
-}
-
 const MENSAJE_DE_RESPALDO =
   "Gracias por escribir 🙌 En un momento alguien de la oficina te da seguimiento.";
 
@@ -519,7 +507,7 @@ export async function responderCandidato(c: Conversacion, textoCandidato: string
       .map((b) => b.text.trim())
       .filter(Boolean)
       .join("\n\n");
-    await enviarEnBurbujas(c.telefono, texto);
+    if (texto) await enviarTexto(c.telefono, formatearMensaje(texto));
 
     if (respuesta.stop_reason === "pause_turn") continue;
     if (respuesta.stop_reason !== "tool_use") return;

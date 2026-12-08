@@ -48,12 +48,13 @@
         },
         {
           "id": "disponibilidad",
-          "pregunta": "¿Tienes tiempo para dedicarle a los bienes raíces?",
-          "descalificaSi": "dice que no tiene tiempo para dedicarle"
+          "pregunta": "¿Podrías dedicarte a los bienes raíces de tiempo completo? (Buscamos personas sin otro trabajo.)",
+          "descalificaSi": "tiene otro trabajo que piensa mantener, o no puede dedicarse de tiempo completo"
         },
         {
           "id": "auto",
-          "pregunta": "¿Tienes auto?"
+          "pregunta": "¿Tienes auto?",
+          "descalificaSi": "no tiene auto"
         }
       ],
       "entrevista": {
@@ -105,8 +106,8 @@
       },
       "notasInternas": "",
       "mensajesModelo": {
-        "primerContacto": "Hola [nombre], gracias por completar el registro. Somos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios con o sin experiencia. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?",
-        "agendar": "¡Excelente, [nombre]! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa. Ahí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes [día] a las [hora]?",
+        "primerContacto": "Hola [nombre], gracias por completar el registro. Somos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios con o sin experiencia.\n\nBuscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender.\n\n¿Qué te parece?",
+        "agendar": "¡Excelente, [nombre]! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa.\n\nAhí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras.\n\n¿Puedes [día] a las [hora]?",
         "ubicacion": "Te comparto la dirección y el link de Google Maps para llegar.",
         "recordatorio": "Hola [nombre], te recuerdo tu entrevista de mañana [día] a las [hora] en [oficina]. Te comparto de nuevo la ubicación: [link]. ¡Te esperamos!"
       },
@@ -118,7 +119,7 @@
             "Un Team Leader lo acompaña desde el inicio",
             "En la oficina le explicamos todo y resolvemos todas sus dudas"
           ],
-          "dialogo": "Candidato: Me interesa, pero no tengo experiencia\nTú: No te preocupes, no importa. Tenemos un plan de capacitación de 5 semanas donde aprendes los pasos básicos del negocio, y un Team Leader te acompaña para que empieces a generar.\n\nCuéntame, ¿a qué te dedicas actualmente?\nCandidato: Trabajo en un hotel\nTú: ¡Qué bien! El trato con la gente que traes del hotel te va a servir muchísimo en esto.\n\nOye, una pregunta importante: aquí el ingreso es por comisión, ¿estás dispuesto a trabajar así?\nCandidato: Sí, ¿cómo son las comisiones?\nTú: Son escalonadas: mientras más vendes, mayor es tu porcentaje. En la oficina te explicamos todo a detalle y resolvemos todas tus dudas.\n\n¿Tienes tiempo para dedicarle a los bienes raíces?\nCandidato: Sí, tengo las tardes y fines de semana\nTú: Perfecto. ¿Tienes auto?\nCandidato: No\nTú: No pasa nada, es solo para conocerte mejor.\n\n¡Excelente! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa. Ahí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes hoy a las 13:00?\nCandidato: Hoy no puedo\nTú: Sin problema. ¿Te queda mañana a las 10:00?\nCandidato: Sí\nTú: ¡Perfecto! ¿Me das tu nombre completo para apartarte el lugar?\nCandidato: Juan Pérez López\nTú: (usa solicitar_entrevista y enviar_ubicacion)\nListo, Juan. Te esperamos mañana miércoles a las 10:00. Oscar Márquez te escribe por aquí para confirmarte. ¡Nos vemos!"
+          "dialogo": "Candidato: Me interesa, pero no tengo experiencia\nTú: No te preocupes, no importa. Tenemos un plan de capacitación de 5 semanas donde aprendes los pasos básicos del negocio, y un Team Leader te acompaña para que empieces a generar.\n\nCuéntame, ¿a qué te dedicas actualmente?\nCandidato: Trabajé varios años en un hotel y estoy buscando algo nuevo\nTú: ¡Qué bien! El trato con la gente que traes del hotel te va a servir muchísimo en esto.\n\nOye, una pregunta importante: aquí el ingreso es por comisión.\n\n¿Estás dispuesto a trabajar así?\nCandidato: Sí, ¿cómo son las comisiones?\nTú: Son escalonadas: mientras más vendes, mayor es tu porcentaje. En la oficina te explicamos todo a detalle y resolvemos todas tus dudas.\n\nBuscamos personas que se dediquen de tiempo completo.\n\n¿Podrías dedicarte de tiempo completo a los bienes raíces?\nCandidato: Sí, ahorita no tengo otro trabajo\nTú: Perfecto.\n\n¿Tienes auto?\nCandidato: Sí\nTú: ¡Excelente, Juan! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa.\n\nAhí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras.\n\n¿Puedes hoy a las 13:00?\nCandidato: Hoy no puedo\nTú: Sin problema.\n\n¿Te queda mañana a las 10:00?\nCandidato: Sí\nTú: ¡Perfecto!\n\n¿Me das tu nombre completo para apartarte el lugar?\nCandidato: Juan Pérez López\nTú: (usa solicitar_entrevista y enviar_ubicacion)\nListo, Juan. Te esperamos mañana miércoles a las 10:00.\n\nOscar Márquez te escribe por aquí para confirmarte. ¡Nos vemos!"
         },
         "conExperiencia": {
           "enfoque": "Vender crecimiento: ya sabe que es por comisión; lo que le interesa es cerrar más operaciones y ganar más. Usar 2 o 3 argumentos fuertes, uno o dos por mensaje.",
@@ -128,7 +129,7 @@
             "Fotografía profesional, cámara 360 y video con dron",
             "Comisiones escalonadas: mientras más vende, mayor es su porcentaje"
           ],
-          "dialogo": "Tú: Hola Laura, gracias por completar el registro 😊\n\nSomos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?\nCandidata: Me interesa\nTú: Qué bien que ya conoces el negocio 🙌 Aquí lo que buscamos es ayudarte a crecer: te ayudamos a armar un plan de trabajo para cerrar más operaciones y ganar más.\n\nCuéntame, ¿cuánto tiempo llevas en bienes raíces?\nCandidata: Como 3 años, de forma independiente\nTú: Muy bien, ya tienes buena base. Para que tus propiedades se vean, aquí las publicamos en 7 portales pagados en México y 30 en el extranjero, con fotografía profesional, 360 y dron.\n\nAquí el esquema es por comisión escalonada: mientras más vendes, mayor es tu porcentaje. ¿Te funciona así?\nCandidata: Sí, claro\nTú: Perfecto. ¿Cuánto tiempo le estás dedicando hoy al negocio?\nCandidata: Tiempo completo\nTú: ¡Excelente! ¿Tienes auto?\nCandidata: Sí\nTú: Perfecto. El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa.\n\n¿Puedes hoy a las 13:00?"
+          "dialogo": "Tú: Hola Laura, gracias por completar el registro 😊 Somos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios.\n\nBuscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender.\n\n¿Qué te parece?\nCandidata: Me interesa\nTú: Qué bien que ya conoces el negocio 🙌\n\nAquí lo que buscamos es ayudarte a crecer: te ayudamos a armar un plan de trabajo para cerrar más operaciones y ganar más.\n\nCuéntame, ¿cuánto tiempo llevas en bienes raíces?\nCandidata: Como 3 años, de forma independiente\nTú: Muy bien, ya tienes buena base.\n\nPara que tus propiedades se vean, aquí las publicamos en 7 portales pagados en México y 30 en el extranjero, con fotografía profesional, 360 y dron.\n\nAquí el esquema es por comisión escalonada: mientras más vendes, mayor es tu porcentaje.\n\n¿Te funciona así?\nCandidata: Sí, claro\nTú: Perfecto.\n\n¿Te dedicas de tiempo completo a los bienes raíces?\nCandidata: Sí, tiempo completo\nTú: ¡Excelente!\n\n¿Tienes auto?\nCandidata: Sí\nTú: Perfecto, Laura. El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa.\n\nAhí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras.\n\n¿Puedes hoy a las 13:00?"
         }
       },
       "soloSiPregunta": [
@@ -137,7 +138,7 @@
         "Capacitadora Guadalupe Noya, acreditada por CONOCER: inteligencia emocional, PLD (antilavado), impuestos y ley de extinción de dominio (útil si pregunta por certificaciones o por cumplir con la ley)",
         "Team Leader virtual (Ariadna): mejor dejarlo para la entrevista; menciónalo solo si pregunta directamente"
       ],
-      "dialogoModelo": "Si no califica:\nCandidato: No, yo necesito un sueldo fijo\nTú: Te entiendo perfectamente, y gracias por tu sinceridad. Por ahora el esquema es solo por comisión, así que tal vez no sea lo que buscas en este momento. Te deseo mucho éxito, y si más adelante te interesa, aquí estamos.\n\nSi pregunta por el costo:\nCandidato: ¿Hay que pagar algo?\nTú: Sí, hay una cuota mensual de $700, que empiezas a pagar a partir del segundo mes; el primero no se paga. Cubre la oficina, apoyo administrativo, fotos profesionales, 360, CRM y portales en México y el extranjero. En la entrevista te explico todo lo que recibes para que lo veas completo."
+      "dialogoModelo": "Si no califica por la comisión:\nCandidato: No, yo necesito un sueldo fijo\nTú: Te entiendo perfectamente, y gracias por tu sinceridad.\n\nPor ahora el esquema es solo por comisión, así que tal vez no sea lo que buscas en este momento.\n\nTe deseo mucho éxito, y si más adelante te interesa, aquí estamos.\n\nSi no califica por tiempo o por auto:\nCandidato: Tengo otro trabajo, le dedicaría las tardes / No tengo auto\nTú: Gracias por contarme. Para esta vacante buscamos personas de tiempo completo y con auto, así que por ahora no sería la opción ideal para ti.\n\nSi más adelante cambia tu situación, con gusto platicamos. ¡Mucho éxito!\n\nSi pregunta por el costo:\nCandidato: ¿Hay que pagar algo?\nTú: Sí, hay una cuota mensual de $700, que empiezas a pagar a partir del segundo mes; el primero no se paga.\n\nCubre la oficina, apoyo administrativo, fotos profesionales, 360, CRM y portales en México y el extranjero.\n\nEn la entrevista te explico todo lo que recibes para que lo veas completo."
     }
   ]
 }
