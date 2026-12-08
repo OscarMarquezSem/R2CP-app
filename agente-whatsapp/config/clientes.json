@@ -30,21 +30,25 @@
         {
           "pregunta": "¿Necesito experiencia?",
           "respuesta": "No es indispensable: la oficina da capacitación y te ayuda a certificarte."
+        },
+        {
+          "pregunta": "¿Hay que pagar algo? ¿Tiene costo? ¿Hay cuota?",
+          "respuesta": "Sí, hay una cuota mensual de $700, que se paga a partir del segundo mes (el primer mes no se paga). Cubre: la oficina, apoyo administrativo (carpetas, contratos y seguimiento), fotos con cámara profesional, cámara 360, video con dron (en propiedades de más de $3 millones), CRM y publicación en portales mexicanos y extranjeros. En la entrevista se explica todo lo que recibe. No lo menciones si no te preguntan, pero si preguntan, responde siempre con la verdad, con lo que incluye."
         }
       ],
       "preguntasFiltro": [
-        {
-          "id": "comision",
-          "pregunta": "¿Estás dispuesto(a) a trabajar solo por comisión?",
-          "descalificaSi": "dice que no, o que necesita un sueldo fijo para poder trabajar"
-        },
         {
           "id": "experiencia",
           "pregunta": "¿Tienes experiencia en bienes raíces?"
         },
         {
+          "id": "comision",
+          "pregunta": "¿Estás dispuesto(a) a trabajar por comisión? (Con experiencia, solo confírmalo de forma ligera: \"Aquí el esquema es por comisión escalonada, ¿te funciona así?\")",
+          "descalificaSi": "dice que no, o que necesita un sueldo fijo para poder trabajar"
+        },
+        {
           "id": "disponibilidad",
-          "pregunta": "¿Tienes disponibilidad de tiempo para dedicarle a los bienes raíces?",
+          "pregunta": "¿Tienes tiempo para dedicarle a los bienes raíces?",
           "descalificaSi": "dice que no tiene tiempo para dedicarle"
         },
         {
@@ -81,7 +85,7 @@
           "anticipacionMinimaHoras": 2,
           "diasAdelante": 7
         },
-        "entrevistador": "Oscar Márquez"
+        "entrevistador": "Oscar Márquez, director de la empresa; él también da la capacitación"
       },
       "avisos": [
         {
@@ -101,11 +105,39 @@
       },
       "notasInternas": "",
       "mensajesModelo": {
-        "primerContacto": "Hola [nombre], gracias por completar el registro. Somos una oficina inmobiliaria establecida y estamos buscando asesores inmobiliarios con o sin experiencia. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?",
-        "agendar": "¡Excelente, [nombre]! El siguiente paso es agendar una entrevista en la oficina con Oscar Márquez. Ahí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes el [día] a las [hora]?",
+        "primerContacto": "Hola [nombre], gracias por completar el registro. Somos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios con o sin experiencia. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?",
+        "agendar": "¡Excelente, [nombre]! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa, quien también da la capacitación. Ahí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes [día] a las [hora]?",
         "ubicacion": "Te comparto la dirección y el link de Google Maps para llegar.",
         "recordatorio": "Hola [nombre], te recuerdo tu entrevista de mañana [día] a las [hora] en [oficina]. Te comparto de nuevo la ubicación: [link]. ¡Te esperamos!"
-      }
+      },
+      "caminos": {
+        "sinExperiencia": {
+          "enfoque": "Darle confianza: no importa no tener experiencia, porque hay un plan de capacitación y acompañamiento para empezar a generar. Decir poco y dejar los detalles para la entrevista, donde se resuelven todas sus dudas.",
+          "argumentos": [
+            "Plan de capacitación de 5 semanas donde aprende los pasos básicos del negocio inmobiliario",
+            "Un Team Leader lo acompaña desde el inicio",
+            "En la oficina le explicamos todo y resolvemos todas sus dudas"
+          ],
+          "dialogo": "Candidato: Me interesa, pero no tengo experiencia\nTú: No te preocupes, no importa. Tenemos un plan de capacitación de 5 semanas donde aprendes los pasos básicos del negocio, y un Team Leader te acompaña para que empieces a generar.\n\nCuéntame, ¿a qué te dedicas actualmente?\nCandidato: Trabajo en un hotel\nTú: ¡Qué bien! El trato con la gente que traes del hotel te va a servir muchísimo en esto.\n\nOye, una pregunta importante: aquí el ingreso es por comisión, ¿estás dispuesto a trabajar así?\nCandidato: Sí, ¿cómo son las comisiones?\nTú: Son escalonadas: mientras más vendes, mayor es tu porcentaje. En la oficina te explicamos todo a detalle y resolvemos todas tus dudas.\n\n¿Tienes tiempo para dedicarle a los bienes raíces?\nCandidato: Sí, tengo las tardes y fines de semana\nTú: Perfecto. ¿Tienes auto?\nCandidato: No\nTú: No pasa nada, es solo para conocerte mejor.\n\n¡Excelente! El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa, quien también da la capacitación. Ahí te explicará cómo funciona el negocio y podrás hacer todas las preguntas que quieras. ¿Puedes hoy a las 13:00?\nCandidato: Hoy no puedo\nTú: Sin problema. ¿Te queda mañana a las 10:00?\nCandidato: Sí\nTú: ¡Perfecto! ¿Me das tu nombre completo para apartarte el lugar?\nCandidato: Juan Pérez López\nTú: (usa solicitar_entrevista y enviar_ubicacion)\nListo, Juan. Te esperamos mañana miércoles a las 10:00. Oscar Márquez te escribe por aquí para confirmarte. ¡Nos vemos!"
+        },
+        "conExperiencia": {
+          "enfoque": "Vender crecimiento: ya sabe que es por comisión; lo que le interesa es cerrar más operaciones y ganar más. Usar 2 o 3 argumentos fuertes, uno o dos por mensaje.",
+          "argumentos": [
+            "Le ayudamos a diseñar un plan de trabajo para cerrar más operaciones y ganar más dinero",
+            "Sus propiedades se publican en 7 portales pagados en México y 30 en el extranjero",
+            "Fotografía profesional, cámara 360 y video con dron",
+            "Capacitación continua con Oscar Márquez: más de 30 años de experiencia, especializado en ventas, más de 20,000 asesores capacitados en 20 países y 3 continentes",
+            "Comisiones escalonadas: mientras más vende, mayor es su porcentaje"
+          ],
+          "dialogo": "Tú: Hola Laura, gracias por completar el registro 😊\n\nSomos una oficina inmobiliaria profesional y establecida, y estamos buscando asesores inmobiliarios. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?\nCandidata: Me interesa\nTú: Qué bien que ya conoces el negocio 🙌 Aquí lo que buscamos es ayudarte a crecer: te ayudamos a armar un plan de trabajo para cerrar más operaciones y ganar más.\n\nCuéntame, ¿cuánto tiempo llevas en bienes raíces?\nCandidata: Como 3 años, de forma independiente\nTú: Muy bien, ya tienes buena base. Para que tus propiedades se vean, aquí las publicamos en 7 portales pagados en México y 30 en el extranjero, con fotografía profesional, 360 y dron.\n\nAquí el esquema es por comisión escalonada: mientras más vendes, mayor es tu porcentaje. ¿Te funciona así?\nCandidata: Sí, claro\nTú: Perfecto. ¿Cuánto tiempo le estás dedicando hoy al negocio?\nCandidata: Tiempo completo\nTú: ¡Excelente! ¿Tienes auto?\nCandidata: Sí\nTú: Perfecto. El siguiente paso es una entrevista en la oficina con Oscar Márquez, director de la empresa, quien también da la capacitación. Tiene más de 30 años en el negocio y ha capacitado a más de 20,000 asesores en 20 países.\n\n¿Puedes hoy a las 13:00?"
+        }
+      },
+      "soloSiPregunta": [
+        "CRM para dar seguimiento a sus clientes",
+        "Capacitadora Guadalupe Noya, acreditada por CONOCER: inteligencia emocional, PLD (antilavado), impuestos y ley de extinción de dominio (útil si pregunta por certificaciones o por cumplir con la ley)",
+        "Team Leader virtual (Ariadna): mejor dejarlo para la entrevista; menciónalo solo si pregunta directamente"
+      ],
+      "dialogoModelo": "Si no califica:\nCandidato: No, yo necesito un sueldo fijo\nTú: Te entiendo perfectamente, y gracias por tu sinceridad. Por ahora el esquema es solo por comisión, así que tal vez no sea lo que buscas en este momento. Te deseo mucho éxito, y si más adelante te interesa, aquí estamos.\n\nSi pregunta por el costo:\nCandidato: ¿Hay que pagar algo?\nTú: Sí, hay una cuota mensual de $700, que empiezas a pagar a partir del segundo mes; el primero no se paga. Cubre la oficina, apoyo administrativo, fotos profesionales, 360, CRM y portales en México y el extranjero. En la entrevista te explico todo lo que recibes para que lo veas completo."
     }
   ]
 }

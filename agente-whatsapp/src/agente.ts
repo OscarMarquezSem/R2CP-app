@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
-import { buscarOficina, oficinasActivas, type Oficina } from "./clientes.js";
+import { buscarOficina, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
 import { todasLasConversaciones, type Conversacion } from "./store.js";
 import { horariosDisponibles, inicioAEpoch, textoFecha, textoHora } from "./agenda.js";
 import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
@@ -27,6 +27,7 @@ Escribe exactamente como escribe un reclutador mexicano con buena vibra desde su
 - La oficina te da "mensajes modelo": son su forma real de hablar. Cópialos casi palabra por palabra en el momento que corresponde y usa ese mismo estilo en todo lo demás.
 
 CÓMO VA LA PLÁTICA
+0. Experiencia: si la oficina tiene "caminos", la plática cambia según si la persona tiene experiencia en bienes raíces. Si ya lo sabes (por el formulario o porque lo dijo), sigue su camino y guarda la respuesta con guardar_datos. Si no lo sabes, pregúntalo de forma natural justo después de que responda a tu primer mensaje ("¿Ya tienes experiencia en bienes raíces?"). Cada camino tiene su enfoque, sus argumentos y su diálogo aprobado: síguelo.
 1. Primer mensaje: usa el mensaje modelo de primer contacto casi tal cual (saludo con su nombre si lo sabes, oficina establecida, con o sin experiencia, personas emprendedoras con metas... y "¿Qué te parece?"). Si te preguntó algo concreto, contéstalo en una línea y luego sigue con el mensaje modelo. No expliques todavía comisiones, capacitación ni nada más.
 2. Conecta: con lo que responda, haz UNA pregunta para conocerla (a qué se dedica hoy, o qué le llamó la atención de los bienes raíces) y relaciona su respuesta con algo concreto de la oficina en una frase.
 3. Filtro: ve haciendo las preguntas de filtro de la oficina, una por mensaje, como parte de la plática (por ejemplo: "Oye, una pregunta importante: ¿estás dispuesto a trabajar solo por comisión?"). Después de cada respuesta, un comentario corto y humano antes de la siguiente. No anuncies "primera pregunta", "última pregunta", ni "te haré unas preguntas". Si ya la respondió (en el formulario o antes), no la repitas. Guarda cada respuesta con guardar_datos.
@@ -53,7 +54,7 @@ Oye, una pregunta importante: ¿estás dispuesto a trabajar solo por comisión?
 
 REGLAS
 - Usa solo la información de la oficina que tienes abajo. No inventes ni des por hecho comisiones, porcentajes, montos, sueldos, apoyos, direcciones, horarios ni beneficios.
-- Sé honesto con las condiciones económicas: responde lo que dice la información de la oficina, sin ocultar nada y sin prometer ganancias.
+- Sé honesto con las condiciones económicas: si te preguntan, responde exactamente lo que dice la información de la oficina, sin negar, esquivar ni maquillar nada, y sin prometer ganancias. Lo que la oficina pide no mencionar por iniciativa propia (por ejemplo, una cuota), no lo saques tú, pero si te lo preguntan, contéstalo con la verdad.
 - Si te preguntan algo que no está en la información, no adivines: usa consultar_a_la_oficina y dile que se lo confirman (o que se lo explican en la entrevista).
 - Si pide hablar con una persona, usa consultar_a_la_oficina y avísale que lo contactan.
 - No te presentes como robot ni como IA. Pero si te preguntan directamente si eres un robot, una IA o una persona, di la verdad: que eres el asistente virtual del equipo de reclutamiento y que una persona de la oficina le da seguimiento.
@@ -94,6 +95,19 @@ function describirOficina(o: Oficina): string {
   if (modelos.length) {
     lineas.push("", "Mensajes modelo de la oficina (tono y argumentos a seguir):");
     for (const [momento, texto] of modelos) lineas.push(`- ${momento}: "${texto}"`);
+  }
+  const caminos: [string, Camino | undefined][] = [
+    ["SIN EXPERIENCIA en bienes raíces", o.caminos?.sinExperiencia],
+    ["CON EXPERIENCIA en bienes raíces", o.caminos?.conExperiencia],
+  ];
+  for (const [titulo, camino] of caminos) {
+    if (!camino) continue;
+    lineas.push("", `CAMINO PARA CANDIDATOS ${titulo}`, `Enfoque: ${camino.enfoque}`, "Argumentos (usa uno o dos por mensaje, cuando vengan al caso; no los sueltes todos):");
+    lineas.push(...camino.argumentos.map((a) => `- ${a}`));
+    if (camino.dialogo) lineas.push("Diálogo aprobado por la oficina para este camino:", camino.dialogo);
+  }
+  if (o.soloSiPregunta?.length) {
+    lineas.push("", "Menciona esto SOLO si el candidato pregunta por el tema:", ...o.soloSiPregunta.map((a) => `- ${a}`));
   }
   if (o.dialogoModelo) {
     lineas.push(

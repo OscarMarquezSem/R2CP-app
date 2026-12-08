@@ -21,6 +21,12 @@ export interface Agenda {
   diasAdelante: number; // hasta cuántos días adelante buscar
 }
 
+export interface Camino {
+  enfoque: string; // qué se le vende a este perfil
+  argumentos: string[]; // de dónde el agente toma uno o dos por mensaje
+  dialogo?: string; // ejemplo aprobado por la oficina
+}
+
 export interface Oficina {
   id: string;
   activa: boolean;
@@ -63,6 +69,13 @@ export interface Oficina {
   };
   // Conversación completa de ejemplo escrita por la oficina: el agente imita su tono y su ritmo.
   dialogoModelo?: string;
+  // Discurso distinto según si el candidato tiene o no experiencia en bienes raíces.
+  caminos?: {
+    sinExperiencia?: Camino;
+    conExperiencia?: Camino;
+  };
+  // Argumentos que el agente solo usa si el candidato pregunta por el tema.
+  soloSiPregunta?: string[];
   notasInternas?: string; // instrucciones extra para el agente
 }
 
