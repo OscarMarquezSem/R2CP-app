@@ -15,17 +15,17 @@ const base = (solicitada: string, extra: Partial<NonNullable<Conversacion["cita"
   cita: { dia: "jueves 10 de diciembre", horario: "12:00", inicio: "2026-12-10T12:00", solicitada, ...extra },
 });
 
-test("el recordatorio es a las 18:00 del día anterior, hora de Cancún", () => {
-  assert.equal(new Date(momentoRecordatorio(zona, cita)).toISOString(), "2026-12-09T23:00:00.000Z");
+test("el recordatorio es a las 8:00 del mismo día, hora de Cancún", () => {
+  assert.equal(new Date(momentoRecordatorio(zona, cita)).toISOString(), "2026-12-10T13:00:00.000Z");
 });
 
 test("cuándo toca mandar el recordatorio", () => {
   const c = base("2026-12-08T15:00:00Z");
-  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-09T22:00:00Z")), false); // aún no
-  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-09T23:05:00Z")), true);
-  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-10T16:00:00Z")), false); // < 90 min
+  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-10T12:30:00Z")), false); // aún no
+  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-10T13:05:00Z")), true);
+  assert.equal(tocaRecordar(c, zona, cita, Date.parse("2026-12-10T16:30:00Z")), false); // < 60 min
   // Ya enviado
-  assert.equal(tocaRecordar(base("2026-12-08T15:00:00Z", { recordatorioEnviado: "x" }), zona, cita, Date.parse("2026-12-09T23:05:00Z")), false);
-  // La apartó la noche anterior: acaba de recibir los datos, no se recuerda
-  assert.equal(tocaRecordar(base("2026-12-10T01:00:00Z"), zona, cita, Date.parse("2026-12-10T02:00:00Z")), false);
+  assert.equal(tocaRecordar(base("2026-12-08T15:00:00Z", { recordatorioEnviado: "x" }), zona, cita, Date.parse("2026-12-10T13:05:00Z")), false);
+  // La apartó el mismo día: acaba de recibir los datos, no se recuerda
+  assert.equal(tocaRecordar(base("2026-12-10T14:00:00Z"), zona, cita, Date.parse("2026-12-10T14:30:00Z")), false);
 });

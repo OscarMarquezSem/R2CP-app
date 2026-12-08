@@ -4,12 +4,12 @@ import { estaEnCalendario, inicioAEpoch, localAEpoch, textoFecha, textoHora } fr
 import { guardarConversacion, todasLasConversaciones, type Conversacion } from "./store.js";
 import { enviarPlantilla } from "./whatsapp.js";
 
-// Recordatorio de la entrevista: se manda la tarde anterior (18:00 hora local),
+// Recordatorio de la entrevista: se manda el mismo día a las 8:00 (hora local),
 // solo si quien entrevista ya la agregó a su calendario (eso es su confirmación)
-// y si el candidato la apartó antes de esa hora (si agendó para hoy o mañana
-// temprano, acaba de recibir los datos y no hace falta recordarle).
-const HORA_RECORDATORIO = 18;
-const MARGEN_MINIMO_MS = 90 * 60_000;
+// y si el candidato la apartó antes de esa hora (si agendó para hoy mismo,
+// acaba de recibir los datos y no hace falta recordarle).
+const HORA_RECORDATORIO = 8;
+const MARGEN_MINIMO_MS = 60 * 60_000;
 
 export function momentoRecordatorio(zona: string, epochCita: number): number {
   const [y, m, d] = new Intl.DateTimeFormat("en-CA", {
@@ -18,7 +18,7 @@ export function momentoRecordatorio(zona: string, epochCita: number): number {
     month: "2-digit",
     day: "2-digit",
   })
-    .format(new Date(epochCita - 86_400_000))
+    .format(new Date(epochCita))
     .split("-")
     .map(Number);
   return localAEpoch(zona, y, m, d, HORA_RECORDATORIO, 0);

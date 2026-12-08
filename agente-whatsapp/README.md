@@ -10,7 +10,7 @@ Asistente de IA (Claude) que atiende a los candidatos de las campañas de **Quie
 4. **Filtra** dentro de la plática con las preguntas de la oficina (por ejemplo: ¿aceptas trabajar solo por comisión?).
 5. Si el candidato califica, **le propone una hora concreta** para la entrevista (hoy si se puede, si no mañana), leyendo el Google Calendar de quien entrevista. Si no puede, le ofrece la siguiente.
 6. Cuando acepta, le manda **la foto de la fachada, la dirección y el mapa**, y **avisa por WhatsApp a quien entrevista** para que confirme.
-7. Cuando quien entrevista **agrega la cita a su Google Calendar**, el asistente le manda al candidato un **recordatorio la tarde anterior** (18:00).
+7. Cuando quien entrevista **agrega la cita a su Google Calendar**, el asistente le manda al candidato un **recordatorio el mismo día a las 8:00** (si agendó ese mismo día, no hace falta).
 8. Si el candidato pregunta algo que no sabe, o pide hablar con una persona, **le avisa a la oficina**.
 9. Guarda todo, y puedes **descargar un reporte CSV** de candidatos.
 
@@ -63,11 +63,11 @@ Detalle: {{4}}
 
 Escríbele directamente para confirmar la entrevista. Este aviso lo envía automáticamente el asistente de reclutamiento de Quiero Ser Asesor Inmobiliario.
 ```
-**3. `recordatorio_entrevista`** (categoría *Utilidad*). Recordatorio al candidato la tarde anterior.
+**3. `recordatorio_entrevista`** (categoría *Utilidad*). Recordatorio al candidato el día de la entrevista, a las 8:00.
 ```
-Hola {{1}}, te recuerdo tu entrevista de {{2}} a las {{3}} en {{4}}. Te comparto de nuevo la ubicación para llegar: {{5}} ¡Te esperamos!
+Hola {{1}}, te recuerdo tu cita de {{2}} a las {{3}} en {{4}}. Te comparto de nuevo la ubicación para llegar: {{5}} ¡Te esperamos!
 ```
-Ejemplos: `Ana`, `mañana jueves, 10 de diciembre`, `12:00`, `Top Properties Bienes Raíces`, `https://maps.app.goo.gl/...`.
+Ejemplos: `Ana`, `hoy jueves, 10 de diciembre`, `12:00`, `Top Properties Bienes Raíces`, `https://maps.app.goo.gl/...`.
 
 Meta rechaza plantillas que empiezan o terminan con una variable, o que tienen pocas palabras para sus variables.
 
