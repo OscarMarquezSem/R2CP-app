@@ -10,7 +10,7 @@ import {
   todasLasConversaciones,
   yaProcesado,
 } from "./store.js";
-import { firmaValida, marcarLeido } from "./whatsapp.js";
+import { consultarGraph, firmaValida, marcarLeido } from "./whatsapp.js";
 
 // ---------------------------------------------------------------------------
 // Cola por candidato: junta mensajes seguidos y los procesa de uno en uno
@@ -213,6 +213,39 @@ export function crearApp() {
       console.error("No se pudo contactar al lead:", error);
       res.status(502).json({ error: (error as Error).message });
     }
+  });
+
+  // Diagnóstico: estado del número en Meta y apps suscritas a la cuenta.
+  // Uso: /panel/estado?clave=...&cuenta=ID_CUENTA_WHATSAPP
+  app.get("/panel/estado", async (req, res) => {
+    if (!autorizado(req)) {
+      res.sendStatus(401);
+      return;
+    }
+    const cuenta = String(req.query.cuenta ?? config.whatsappCuentaId);
+    const numero = await consultarGraph(
+      "GET",
+      `${config.whatsappPhoneNumberId}?fields=display_phone_number,verified_name,name_status,status,platform_type,quality_rating`,
+    );
+    const suscripciones = cuenta
+      ? await consultarGraph("GET", `${cuenta}/subscribed_apps`)
+      : { status: 0, respuesta: "Agrega &cuenta=ID_CUENTA_WHATSAPP para revisar las suscripciones" };
+    res.json({ numero, suscripciones });
+  });
+
+  // Suscribe esta app a la cuenta de WhatsApp para que Meta mande los mensajes al webhook.
+  // Uso: /panel/conectar?clave=...&cuenta=ID_CUENTA_WHATSAPP
+  app.get("/panel/conectar", async (req, res) => {
+    if (!autorizado(req)) {
+      res.sendStatus(401);
+      return;
+    }
+    const cuenta = String(req.query.cuenta ?? config.whatsappCuentaId);
+    if (!cuenta) {
+      res.status(400).json({ error: "Falta &cuenta=ID_CUENTA_WHATSAPP" });
+      return;
+    }
+    res.json(await consultarGraph("POST", `${cuenta}/subscribed_apps`));
   });
 
   // Reporte de candidatos en CSV (para abrir en Excel o Google Sheets).

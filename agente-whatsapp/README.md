@@ -113,6 +113,16 @@ Al final de tu escenario de Make (después del formulario de Meta o Tally), agre
 
 Tu flujo actual a MailerLite no cambia: este paso se agrega aparte.
 
+## Diagnóstico desde el navegador
+
+Con la `CLAVE_PANEL` puedes revisar y conectar el número sin usar comandos:
+
+- `/salud`: muestra qué variables faltan (`"faltan":[]` = todo listo).
+- `/panel/estado?clave=TU_CLAVE&cuenta=ID_CUENTA_WHATSAPP`: estado del número en Meta (`platform_type: CLOUD_API` = registrado) y apps suscritas a la cuenta.
+- `/panel/conectar?clave=TU_CLAVE&cuenta=ID_CUENTA_WHATSAPP`: suscribe la app a la cuenta para que Meta mande los mensajes al webhook (equivale al `curl` de `subscribed_apps`).
+
+`cuenta` se puede omitir si defines la variable `WHATSAPP_CUENTA_ID`.
+
 ## Reporte de candidatos
 
 `https://TU-URL/panel/candidatos.csv?clave=TU_CLAVE_PANEL` descarga un CSV con fecha, oficina, nombre, teléfono, estado (calificado, no calificado, cita solicitada), respuestas y la cita pedida. Se abre en Excel o Google Sheets.

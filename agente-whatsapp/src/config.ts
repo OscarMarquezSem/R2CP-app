@@ -12,6 +12,7 @@ export const config = {
   whatsappPhoneNumberId: opcional("WHATSAPP_PHONE_NUMBER_ID"),
   whatsappVerifyToken: opcional("WHATSAPP_VERIFY_TOKEN"),
   metaAppSecret: opcional("META_APP_SECRET"),
+  whatsappCuentaId: opcional("WHATSAPP_CUENTA_ID"),
   graphApiVersion: opcional("GRAPH_API_VERSION", "v25.0"),
 
   // Plantillas aprobadas en WhatsApp Manager

@@ -24,6 +24,32 @@ async function llamarGraph(cuerpo: Record<string, unknown>): Promise<void> {
   }
 }
 
+// Llamada general a la Graph API para el panel de diagnóstico. Devuelve la
+// respuesta de Meta tal cual (incluidos sus errores), sin lanzar excepción.
+export async function consultarGraph(
+  metodo: "GET" | "POST",
+  ruta: string,
+  cuerpo?: Record<string, unknown>,
+): Promise<{ status: number; respuesta: unknown }> {
+  const url = `https://graph.facebook.com/${config.graphApiVersion}/${ruta}`;
+  const res = await fetch(url, {
+    method: metodo,
+    headers: {
+      Authorization: `Bearer ${config.whatsappToken}`,
+      ...(cuerpo ? { "Content-Type": "application/json" } : {}),
+    },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+  });
+  const texto = await res.text();
+  let respuesta: unknown = texto;
+  try {
+    respuesta = JSON.parse(texto);
+  } catch {
+    // Meta devolvió algo que no es JSON: se muestra como texto.
+  }
+  return { status: res.status, respuesta };
+}
+
 // WhatsApp acepta hasta 4096 caracteres por mensaje.
 function partirTexto(texto: string, max = 4000): string[] {
   const partes: string[] = [];
