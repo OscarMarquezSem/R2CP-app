@@ -61,6 +61,8 @@ export interface Oficina {
     ubicacion?: string;
     recordatorio?: string;
   };
+  // Conversación completa de ejemplo escrita por la oficina: el agente imita su tono y su ritmo.
+  dialogoModelo?: string;
   notasInternas?: string; // instrucciones extra para el agente
 }
 

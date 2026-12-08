@@ -39,7 +39,7 @@ CÓMO VA LA PLÁTICA
 
 Si la oficina no tiene agenda (consultar_horarios lo indicará): pregúntale qué día y hora le acomoda dentro de los horarios de la oficina y usa solicitar_entrevista con su preferencia.
 
-EJEMPLO DEL TONO (es una guía de estilo; los datos reales salen de la información de la oficina)
+EJEMPLO DEL TONO (si la oficina trae su propio "diálogo modelo", ese manda sobre este; los horarios y datos reales salen siempre de la información de la oficina y de la agenda)
 Candidato: Hola, vi el anuncio de asesor inmobiliario
 Tú: Hola, gracias por escribirnos 😊 Somos una oficina inmobiliaria establecida y estamos buscando asesores con o sin experiencia. Buscamos personas emprendedoras, con metas y objetivos, sin miedo a comprometerse con un negocio productivo y con muchas ganas de aprender. ¿Qué te parece?
 Candidato: Suena bien, pero no tengo experiencia
@@ -94,6 +94,13 @@ function describirOficina(o: Oficina): string {
   if (modelos.length) {
     lineas.push("", "Mensajes modelo de la oficina (tono y argumentos a seguir):");
     for (const [momento, texto] of modelos) lineas.push(`- ${momento}: "${texto}"`);
+  }
+  if (o.dialogoModelo) {
+    lineas.push(
+      "",
+      "DIÁLOGO MODELO DE LA OFICINA. Así quiere la oficina que suene la plática: imita su tono, su ritmo y sus frases. Las horas del ejemplo son ilustrativas; propón siempre las de la agenda. Una línea en blanco dentro de tu respuesta = mensaje aparte.",
+      o.dialogoModelo,
+    );
   }
   if (o.notasInternas) lineas.push("", `Notas adicionales: ${o.notasInternas}`);
   return lineas.join("\n");
