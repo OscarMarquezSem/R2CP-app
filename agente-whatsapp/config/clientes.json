@@ -3,7 +3,7 @@
     {
       "id": "cancun-01",
       "activa": true,
-      "nombrePublico": "[PENDIENTE: nombre de la inmobiliaria o 'una inmobiliaria en Cancún']",
+      "nombrePublico": "Top Properties Bienes Raíces",
       "ciudad": "Cancún, Quintana Roo",
       "zonaHoraria": "America/Cancun",
       "ofrece": [
@@ -54,17 +54,25 @@
       ],
       "entrevista": {
         "modalidad": "presencial, en la oficina",
-        "direccion": "[PENDIENTE: dirección de la oficina en Cancún]",
-        "horarios": "[PENDIENTE: p. ej. lunes a viernes de 10:00 a 14:00]",
-        "indicaciones": ""
+        "direccion": "Av. 127, SM 316, MZ 18, LT 59, Gran Santa Fe, Cancún, Q. Roo",
+        "horarios": "Flexible: no hay horario fijo de entrevistas. Pregunta al candidato qué días y en qué horario (mañana o tarde) le acomoda; quien entrevista le escribirá por WhatsApp para proponerle y confirmar día y hora.",
+        "indicaciones": "No prometas un día ni una hora: la cita se confirma directamente con quien entrevista."
       },
       "avisos": [
-        { "nombre": "[PENDIENTE: nombre del gerente]", "whatsapp": "[PENDIENTE: 52 + 10 dígitos]" }
+        {
+          "nombre": "Responsable de entrevistas",
+          "whatsapp": "529982003911"
+        }
       ],
       "origen": {
         "formularios": [],
         "anuncios": [],
-        "palabrasClave": ["cancún", "cancun", "quintana roo", "playa del carmen"]
+        "palabrasClave": [
+          "cancún",
+          "cancun",
+          "quintana roo",
+          "playa del carmen"
+        ]
       },
       "notasInternas": ""
     }

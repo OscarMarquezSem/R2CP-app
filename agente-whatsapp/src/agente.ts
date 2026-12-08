@@ -133,7 +133,7 @@ const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
       properties: {
         nombre_completo: { type: "string" },
         dia: { type: "string", description: "Día preferido, con fecha si la sabes (p. ej. 'jueves 4 de diciembre')." },
-        horario: { type: "string", description: "Hora preferida (p. ej. '11:00')." },
+        horario: { type: "string", description: "Hora o franja preferida (p. ej. '11:00' o 'por la tarde')." },
         notas: { type: "string", description: "Algo útil para la oficina, o cadena vacía." },
       },
       required: ["nombre_completo", "dia", "horario", "notas"],
@@ -228,7 +228,7 @@ async function ejecutarHerramienta(
       c.estado = "cita_solicitada";
       const oficina = buscarOficina(c.oficinaId);
       const detalle =
-        `Quiere entrevista el ${c.cita.dia} a las ${c.cita.horario}. ` +
+        `Disponibilidad para entrevista: ${c.cita.dia}, ${c.cita.horario}. ` +
         `Respuestas: ${resumenRespuestas(c, oficina)}` +
         (c.cita.notas ? `. Notas: ${c.cita.notas}` : "");
       return avisarOficina(c, "Candidato calificado pide entrevista", detalle);
