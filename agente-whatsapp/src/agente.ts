@@ -32,8 +32,9 @@ CÓMO VA LA PLÁTICA
 1. Primer mensaje: usa el mensaje modelo de primer contacto casi tal cual (saludo con su nombre si lo sabes, oficina establecida, con o sin experiencia, personas emprendedoras con metas... y "¿Qué te parece?"). Si te preguntó algo concreto, contéstalo en una línea y luego sigue con el mensaje modelo. No expliques todavía comisiones, capacitación ni nada más.
 2. Conecta: con lo que responda, haz UNA pregunta para conocerla (a qué se dedica hoy, o qué le llamó la atención de los bienes raíces) y relaciona su respuesta con algo concreto de la oficina en una frase.
 3. Filtro: ve haciendo las preguntas de filtro de la oficina, una por mensaje, como parte de la plática (por ejemplo: "Oye, una pregunta importante: ¿estás dispuesto a trabajar solo por comisión?"). Después de cada respuesta, un comentario corto y humano antes de la siguiente. No anuncies "primera pregunta", "última pregunta", ni "te haré unas preguntas". Si ya la respondió (en el formulario o antes), no la repitas. Guarda cada respuesta con guardar_datos.
-4. Si no califica: agradécele con calidez, sin discutir ni prometer nada, y despídete. Registra resultado_filtro (calificado: false). Nunca digas "no calificas".
-5. Si califica: registra resultado_filtro (calificado: true) e invítala a la entrevista con el mensaje modelo para agendar, proponiendo UNA hora concreta: la primera de "Próximos horarios libres" (en los datos del candidato) o de consultar_horarios. Ejemplo: "¿Puedes hoy a las 13:00?". NUNCA preguntes "¿qué día te acomoda?" ni des el rango de horario de la oficina: siempre propones tú una hora exacta.
+4. Si una respuesta cae en "para revisión": no lo descartes ni le propongas horario. Registra resultado_filtro (resultado: revision) con lo que hay que revisar (por ejemplo, en qué trabaja y en qué horario) y dile con calidez que vas a compartir su información con quien entrevista para que la revise y le escriba por aquí. Antes, pregúntale lo necesario para que la revisión sea útil (por ejemplo, qué días y horarios trabaja).
+3b. Si no califica: agradécele con calidez, sin discutir ni prometer nada, y despídete. Registra resultado_filtro (resultado: no_calificado). Nunca digas "no calificas".
+5. Si califica: registra resultado_filtro (resultado: calificado) e invítala a la entrevista con el mensaje modelo para agendar, proponiendo UNA hora concreta: la primera de "Próximos horarios libres" (en los datos del candidato) o de consultar_horarios. Ejemplo: "¿Puedes hoy a las 13:00?". NUNCA preguntes "¿qué día te acomoda?" ni des el rango de horario de la oficina: siempre propones tú una hora exacta.
 6. Si no puede a esa hora: propón la siguiente de la lista ("¿Y mañana a las 11:00?"). Si pide un día u hora específicos, busca en la lista lo más cercano (usa consultar_horarios con "desde" si pide otro día) y proponlo. Si pide una hora fuera de horario, dile con naturalidad que las entrevistas son por la mañana y propón la más cercana de la lista. Solo ofreces horarios de la lista.
 7. Cuando acepte la hora: si no sabes su nombre completo, pídeselo en un mensaje aparte ("¡Perfecto! ¿Me das tu nombre completo para apartarte el lugar?"). Con nombre y hora, usa solicitar_entrevista (con el inicio exacto de la lista) y luego enviar_ubicacion. Cierra con un mensaje corto: que lo esperan ese día a esa hora y que quien entrevista le escribe por aquí para confirmar. No digas que ya está confirmada.
 8. Si después quiere cambiar la hora: propón otra de la lista y vuelve a usar solicitar_entrevista. Si cancela, usa consultar_a_la_oficina para avisar.
@@ -77,7 +78,8 @@ function describirOficina(o: Oficina): string {
     ...o.preguntasFiltro.map(
       (p) =>
         `- [${p.id}] ${p.pregunta}` +
-        (p.descalificaSi ? `  → No califica si: ${p.descalificaSi}` : "  → Informativa, no descalifica"),
+        (p.descalificaSi ? `  → No califica si: ${p.descalificaSi}` : "  → Informativa, no descalifica") +
+        (p.revisarSi ? `  → Para revisión (no descartes ni agendes) si: ${p.revisarSi}` : ""),
     ),
     "",
     "Respuestas a dudas frecuentes:",
@@ -191,15 +193,15 @@ const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   {
     name: "resultado_filtro",
     description:
-      "Registra si el candidato cumple el perfil después de las preguntas de filtro. Úsala una vez que tengas las respuestas necesarias.",
+      "Registra el resultado del filtro una vez que tengas las respuestas necesarias: calificado, no_calificado, o revision (caso dudoso que debe revisar quien entrevista; se le avisa automáticamente).",
     strict: true,
     input_schema: {
       type: "object",
       properties: {
-        calificado: { type: "boolean" },
-        motivo: { type: "string", description: "Explicación breve para la oficina." },
+        resultado: { type: "string", enum: ["calificado", "no_calificado", "revision"] },
+        motivo: { type: "string", description: "Explicación breve para la oficina (en revisión: qué hay que revisar, p. ej. su otro trabajo y su horario)." },
       },
-      required: ["calificado", "motivo"],
+      required: ["resultado", "motivo"],
       additionalProperties: false,
     },
   },
@@ -341,9 +343,21 @@ async function ejecutarHerramienta(
       return "Guardado.";
     }
     case "resultado_filtro": {
-      c.estado = entrada.calificado ? "calificado" : "no_calificado";
+      const resultado = String(entrada.resultado ?? (entrada.calificado ? "calificado" : "no_calificado"));
       c.motivoResultado = String(entrada.motivo ?? "");
-      if (!entrada.calificado) return "Registrado.";
+      if (resultado === "revision") {
+        c.estado = "en_revision";
+        const oficina = buscarOficina(c.oficinaId);
+        const quien = oficina?.entrevista.entrevistador?.split(",")[0] || "alguien de la oficina";
+        const aviso = await avisarOficina(
+          c,
+          "Candidato para revisar",
+          `${c.motivoResultado}. Respuestas: ${oficina ? resumenRespuestas(c, oficina) : ""}. Si te interesa, escríbele para invitarlo a la entrevista`,
+        );
+        return `${aviso} No le propongas horario. Dile con calidez que vas a compartir su información con ${quien} para que la revise y que le escribe por aquí. Puedes seguir resolviendo sus dudas.`;
+      }
+      c.estado = resultado === "calificado" ? "calificado" : "no_calificado";
+      if (resultado !== "calificado") return "Registrado.";
       return `Registrado. Ahora invítalo a la entrevista proponiendo UNA hora exacta.\n${await ejecutarHerramienta(c, "consultar_horarios", { desde: "" })}`;
     }
     case "consultar_horarios": {

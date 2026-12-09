@@ -8,6 +8,7 @@ export type Estado =
   | "en_conversacion"
   | "calificado"
   | "no_calificado"
+  | "en_revision"
   | "cita_solicitada";
 
 export interface Conversacion {

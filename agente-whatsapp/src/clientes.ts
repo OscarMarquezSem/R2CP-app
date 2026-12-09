@@ -8,6 +8,8 @@ export interface PreguntaFiltro {
   // Cuándo el candidato NO califica por esta pregunta (en lenguaje natural).
   // Vacío = la pregunta es informativa y no descalifica.
   descalificaSi?: string;
+  // Casos dudosos que no se descartan ni se agendan: los revisa quien entrevista.
+  revisarSi?: string;
 }
 
 export interface Agenda {
