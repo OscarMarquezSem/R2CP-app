@@ -76,6 +76,8 @@ export interface Oficina {
     sinExperiencia?: Camino;
     conExperiencia?: Camino;
   };
+  // Juntas y capacitaciones obligatorias; sirven para saber si otro trabajo es compatible.
+  compromisosDeTiempo?: string;
   // Argumentos que el agente solo usa si el candidato pregunta por el tema.
   soloSiPregunta?: string[];
   notasInternas?: string; // instrucciones extra para el agente

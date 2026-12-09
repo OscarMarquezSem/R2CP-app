@@ -109,6 +109,9 @@ function describirOficina(o: Oficina): string {
     lineas.push(...camino.argumentos.map((a) => `- ${a}`));
     if (camino.dialogo) lineas.push("Diálogo aprobado por la oficina para este camino:", camino.dialogo);
   }
+  if (o.compromisosDeTiempo) {
+    lineas.push("", `Compromisos de tiempo (juntas y capacitaciones obligatorias): ${o.compromisosDeTiempo}`);
+  }
   if (o.soloSiPregunta?.length) {
     lineas.push("", "Menciona esto SOLO si el candidato pregunta por el tema:", ...o.soloSiPregunta.map((a) => `- ${a}`));
   }
