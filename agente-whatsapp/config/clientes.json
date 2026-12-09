@@ -34,6 +34,10 @@
         {
           "pregunta": "¿Hay que pagar algo? ¿Tiene costo? ¿Hay cuota?",
           "respuesta": "Sí, hay una cuota mensual de $700, que se paga a partir del segundo mes (el primer mes no se paga). Cubre: la oficina, apoyo administrativo (carpetas, contratos y seguimiento), fotos con cámara profesional, cámara 360, video con dron (en propiedades de más de $3 millones), CRM y publicación en portales mexicanos y extranjeros. En la entrevista se explica todo lo que recibe. No lo menciones si no te preguntan, pero si preguntan, responde siempre con la verdad, con lo que incluye."
+        },
+        {
+          "pregunta": "¿Qué tan grande es el inventario? ¿Cuántas propiedades tienen?",
+          "respuesta": "Tenemos más de 100 propiedades de diferentes precios y ubicaciones."
         }
       ],
       "preguntasFiltro": [
