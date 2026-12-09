@@ -26,6 +26,9 @@ interface Pendiente {
   temporizador?: NodeJS.Timeout;
 }
 const pendientes = new Map<string, Pendiente>();
+// Últimos mensajes recibidos (solo en memoria), para verlos desde el panel;
+// útil, por ejemplo, para leer un código de verificación que Meta mande al número.
+const recientes: { hora: string; de: string; texto: string }[] = [];
 const enCurso = new Map<string, Promise<void>>();
 
 export function recibirMensaje(
@@ -179,6 +182,8 @@ export function crearApp() {
           if (m.referral) {
             texto = `[Llegó desde un anuncio: "${m.referral.headline ?? ""}"]\n${texto}`;
           }
+          recientes.unshift({ hora: new Date().toISOString(), de: quien, texto });
+          recientes.splice(30);
           recibirMensaje(quien, texto, {
             anuncioId: m.referral?.source_id,
             nombrePerfil,
@@ -243,6 +248,15 @@ export function crearApp() {
   });
 
   // Diagnóstico: estado del número en Meta y apps suscritas a la cuenta.
+  // Últimos mensajes que llegaron al número. Uso: /panel/mensajes?clave=...
+  app.get("/panel/mensajes", (req, res) => {
+    if (!autorizado(req)) {
+      res.sendStatus(401);
+      return;
+    }
+    res.json(recientes);
+  });
+
   // Horarios que el agente ofrecería ahora mismo (para revisar que lee el calendario).
   // Uso: /panel/horarios?clave=...&oficina=cancun-01
   app.get("/panel/horarios", async (req, res) => {
