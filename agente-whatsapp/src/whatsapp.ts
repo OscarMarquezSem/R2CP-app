@@ -1,5 +1,11 @@
 import crypto from "node:crypto";
 import { config } from "./config.js";
+import { esBsuid } from "./store.js";
+
+// A un teléfono se le escribe con "to"; a quien solo tiene BSUID, con "recipient".
+export function destinatario(id: string): Record<string, string> {
+  return esBsuid(id) ? { recipient: id } : { to: id };
+}
 
 // Salida del modo prueba (el simulador la reemplaza para mostrarla bonita).
 export let salidaPrueba: (destino: string, texto: string) => void = (destino, texto) =>
@@ -72,7 +78,7 @@ export async function enviarTexto(telefono: string, texto: string): Promise<void
       continue;
     }
     await llamarGraph({
-      to: telefono,
+      ...destinatario(telefono),
       type: "text",
       text: { body: parte, preview_url: true },
     });
@@ -86,7 +92,7 @@ export async function enviarImagen(telefono: string, url: string, pie: string): 
     return;
   }
   await llamarGraph({
-    to: telefono,
+    ...destinatario(telefono),
     type: "image",
     image: { link: url, caption: pie.slice(0, 1024) },
   });
@@ -110,7 +116,7 @@ export async function enviarPlantilla(
     return;
   }
   await llamarGraph({
-    to: telefono,
+    ...destinatario(telefono),
     type: "template",
     template: {
       name: plantilla,

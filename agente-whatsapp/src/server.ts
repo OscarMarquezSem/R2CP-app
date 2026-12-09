@@ -22,6 +22,7 @@ interface Pendiente {
   textos: string[];
   anuncioId?: string;
   nombrePerfil?: string;
+  bsuid?: string;
   temporizador?: NodeJS.Timeout;
 }
 const pendientes = new Map<string, Pendiente>();
@@ -30,13 +31,14 @@ const enCurso = new Map<string, Promise<void>>();
 export function recibirMensaje(
   telefono: string,
   texto: string,
-  extra: { anuncioId?: string; nombrePerfil?: string } = {},
+  extra: { anuncioId?: string; nombrePerfil?: string; bsuid?: string } = {},
 ): void {
   const tel = normalizarTelefono(telefono);
   const p = pendientes.get(tel) ?? { textos: [] };
   p.textos.push(texto);
   p.anuncioId ??= extra.anuncioId;
   p.nombrePerfil ??= extra.nombrePerfil;
+  p.bsuid ??= extra.bsuid;
   if (p.temporizador) clearTimeout(p.temporizador);
   p.temporizador = setTimeout(() => {
     pendientes.delete(tel);
@@ -69,6 +71,7 @@ async function procesar(telefono: string, p: Pendiente): Promise<void> {
   }
   const c = obtenerConversacion(telefono) ?? nuevaConversacion(telefono);
   if (p.nombrePerfil) c.nombrePerfil = p.nombrePerfil;
+  if (p.bsuid) c.bsuid = p.bsuid;
   const texto = p.textos.join("\n");
   if (!c.oficinaId) {
     c.oficinaId = detectarOficina({ anuncioId: p.anuncioId, texto })?.id;
@@ -85,7 +88,8 @@ async function procesar(telefono: string, p: Pendiente): Promise<void> {
 // ---------------------------------------------------------------------------
 interface MensajeWhatsApp {
   id: string;
-  from: string;
+  from?: string;
+  from_user_id?: string;
   type: string;
   text?: { body: string };
   button?: { text: string };
@@ -159,16 +163,27 @@ export function crearApp() {
             console.warn("Mensaje no entregado:", JSON.stringify(estado.errors ?? estado));
           }
         }
-        const contactos: { wa_id: string; profile?: { name?: string } }[] = valor.contacts ?? [];
+        const contactos: { wa_id?: string; user_id?: string; profile?: { name?: string } }[] =
+          valor.contacts ?? [];
         for (const m of (valor.messages ?? []) as MensajeWhatsApp[]) {
           if (yaProcesado(m.id)) continue;
+          // Si oculta su número (nombre de usuario), solo llega el BSUID.
+          const quien = m.from || m.from_user_id;
+          if (!quien) continue;
           void marcarLeido(m.id);
-          const nombrePerfil = contactos.find((x) => x.wa_id === m.from)?.profile?.name;
+          const contacto = contactos.find(
+            (x) => (m.from && x.wa_id === m.from) || (m.from_user_id && x.user_id === m.from_user_id),
+          );
+          const nombrePerfil = contacto?.profile?.name;
           let texto = textoDe(m);
           if (m.referral) {
             texto = `[Llegó desde un anuncio: "${m.referral.headline ?? ""}"]\n${texto}`;
           }
-          recibirMensaje(m.from, texto, { anuncioId: m.referral?.source_id, nombrePerfil });
+          recibirMensaje(quien, texto, {
+            anuncioId: m.referral?.source_id,
+            nombrePerfil,
+            bsuid: m.from_user_id ?? contacto?.user_id,
+          });
         }
       }
     }

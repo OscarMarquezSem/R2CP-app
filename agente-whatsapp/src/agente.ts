@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
 import { buscarOficina, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
-import { todasLasConversaciones, type Conversacion } from "./store.js";
+import { esBsuid, todasLasConversaciones, type Conversacion } from "./store.js";
 import { formatearMensaje } from "./formato.js";
 import { horariosDisponibles, inicioAEpoch, textoFecha, textoHora } from "./agenda.js";
 import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
@@ -298,7 +298,9 @@ async function avisarOficina(c: Conversacion, tipo: string, detalle: string): Pr
   const destinos = oficina?.avisos ?? [];
   if (!destinos.length) return "No hay a quién avisar: la oficina no tiene contactos configurados.";
   const nombre = c.nombre || c.nombrePerfil || "Sin nombre";
-  const enlace = `https://wa.me/${c.telefono}`;
+  const enlace = esBsuid(c.telefono)
+    ? "número oculto (escribió con nombre de usuario): respóndele desde el WhatsApp del agente"
+    : `https://wa.me/${c.telefono}`;
   const errores: string[] = [];
   for (const d of destinos) {
     try {

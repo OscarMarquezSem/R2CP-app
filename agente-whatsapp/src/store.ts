@@ -12,7 +12,8 @@ export type Estado =
   | "cita_solicitada";
 
 export interface Conversacion {
-  telefono: string; // formato internacional sin "+", p. ej. 5219981234567
+  telefono: string; // formato internacional sin "+", p. ej. 529981234567; o el BSUID si ocultó su número
+  bsuid?: string; // identificador de WhatsApp por negocio (llega con los nombres de usuario)
   nombrePerfil?: string; // nombre que trae su perfil de WhatsApp
   nombre?: string; // nombre que dio en la conversación o en el formulario
   oficinaId?: string;
@@ -41,7 +42,14 @@ const carpetaConversaciones = () => path.join(config.carpetaDatos, "conversacion
 
 // WhatsApp a veces reporta los celulares de México como 521XXXXXXXXXX y los
 // formularios los traen como 10 dígitos. Todo se guarda como 52 + 10 dígitos.
+// Quien escribe con nombre de usuario y oculta su número llega con un BSUID
+// (identificador por negocio, p. ej. "MX.1234567890"), que trae letras.
+export function esBsuid(id: string): boolean {
+  return /[A-Za-z]/.test(id);
+}
+
 export function normalizarTelefono(telefono: string): string {
+  if (esBsuid(telefono)) return telefono.trim().replace(/[^A-Za-z0-9._-]/g, "");
   let t = telefono.replace(/\D/g, "");
   if (t.length === 10) t = `52${t}`;
   if (t.length === 13 && t.startsWith("521")) t = `52${t.slice(3)}`;

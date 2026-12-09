@@ -14,7 +14,7 @@ import type { AddressInfo } from "node:net";
 const { crearApp } = await import("../src/server.js");
 const { normalizarTelefono, obtenerConversacion } = await import("../src/store.js");
 const { detectarOficina } = await import("../src/clientes.js");
-const { firmaValida, usarSalidaPrueba } = await import("../src/whatsapp.js");
+const { destinatario, firmaValida, usarSalidaPrueba } = await import("../src/whatsapp.js");
 
 const enviados: { destino: string; texto: string }[] = [];
 usarSalidaPrueba((destino, texto) => enviados.push({ destino, texto }));
@@ -94,4 +94,27 @@ test("sirve la foto de la oficina para WhatsApp", async () => {
   const res = await fetch(`${base}/fotos/cancun-01.jpg`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get("content-type") ?? "", /image\/jpeg/);
+});
+
+test("candidatos con nombre de usuario (BSUID, sin número)", async () => {
+  assert.equal(normalizarTelefono("MX.1234567890"), "MX.1234567890");
+  assert.deepEqual(destinatario("MX.1234567890"), { recipient: "MX.1234567890" });
+  assert.deepEqual(destinatario("529981234567"), { to: "529981234567" });
+
+  const cuerpo = JSON.stringify({
+    entry: [{ changes: [{ value: {
+      contacts: [{ user_id: "MX.1234567890", profile: { name: "Ana" } }],
+      messages: [{ id: "wamid.bsuid1", from_user_id: "MX.1234567890", type: "text", text: { body: "#reiniciar" } }],
+    } }] }],
+  });
+  const firma = "sha256=" + crypto.createHmac("sha256", "secreto-prueba").update(cuerpo).digest("hex");
+  enviados.length = 0;
+  const res = await fetch(`${base}/webhook`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-hub-signature-256": firma },
+    body: cuerpo,
+  });
+  assert.equal(res.status, 200);
+  for (let i = 0; i < 50 && !enviados.length; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(enviados[0]?.destino, "MX.1234567890");
 });
