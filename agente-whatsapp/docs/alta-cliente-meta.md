@@ -6,8 +6,11 @@ y abran el chat del agente (+52 998 413 7770, portafolio Quiero Ser Asesor).
 Cómo funciona: el cliente comparte su **página** y su **cuenta publicitaria** con el portafolio de
 Quiero Ser como **socio**. La cuenta de WhatsApp del agente **no se comparte** (Meta no lo permite).
 
-> Estado: el Paso 1 se probó con Top Properties (diciembre 2026). Falta confirmar el Paso 3
-> (que el número del agente aparezca al crear el anuncio). Actualizar este archivo cuando se confirme.
+> Estado: **confirmado** con Top Properties (diciembre 2026). Con la página y la cuenta publicitaria
+> compartidas, al crear el anuncio aparece el número del agente. Meta permite hasta 50 números de
+> WhatsApp por página.
+>
+> **Importante: el cliente debe compartir las DOS cosas (página y cuenta publicitaria), no una u otra.**
 
 ## Lo que le pides al cliente
 
@@ -39,7 +42,7 @@ Quiero Ser como **socio**. La cuenta de WhatsApp del agente **no se comparte** (
 
 1. Cambiar al portafolio **Quiero Ser Asesor** → ⚙️ Configuración → **Solicitudes**: aprobar si hay algo pendiente.
 2. Administrador de anuncios → elegir la **cuenta publicitaria del cliente** (aparece como compartida).
-3. Campaña con objetivo **Interacción** → conversión **Apps de mensajes → WhatsApp**.
+3. Campaña con objetivo **Clientes potenciales** (o **Interacción**) → ubicación de la conversión **WhatsApp**.
 4. Identidad: **la página del cliente**.
 5. En WhatsApp, elegir el número **+52 998 413 7770**.
 6. Pasarle a Claude el **ID del anuncio** (o del formulario) para registrarlo en la oficina del cliente
