@@ -19,6 +19,8 @@ export const config = {
   plantillaBienvenida: opcional("PLANTILLA_BIENVENIDA", "bienvenida_candidato"),
   plantillaAvisoOficina: opcional("PLANTILLA_AVISO_OFICINA", "aviso_nuevo_candidato"),
   plantillaRecordatorio: opcional("PLANTILLA_RECORDATORIO", "recordatorio_entrevista"),
+  // Nombre con el que se presenta el agente.
+  nombreAsistente: opcional("NOMBRE_ASISTENTE", "Susy"),
   idiomaPlantillas: opcional("IDIOMA_PLANTILLAS", "es_MX"),
 
   // Claude
