@@ -175,6 +175,16 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (6):** suelto en la carpeta de Ariadna: `asesor.php`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
 
+## Actualización 17 (`ariadna_actualizacion_17.zip`) · incluye la 16
+
+**Qué trae:**
+1. **El director da de alta a su equipo:** Configuración → Equipo de la oficina → «Agregar persona». El director da de alta gerentes y team leaders; el gerente, team leaders. La contraseña se muestra una sola vez para mandarla.
+2. **Restablecer contraseña sin mostrar contraseñas en pantalla:** en Oficinas (administrador) y en Equipo (director y gerente) ya no aparece una contraseña sugerida; al tocar el botón se crea una nueva y se muestra una sola vez.
+3. **Todo lo de la Actualización 16** (aviso del día después de la capacitación interna).
+4. **Playbooks:** «Dar de alta a un gerente o team leader», y el director aparece como responsable de su equipo.
+
+**Archivos (12):** sueltos en la carpeta de Ariadna: `asesor.php`, `admin_oficina.php`, `config_oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

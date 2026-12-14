@@ -50,13 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Usuario actualizado. Si cambiaste el correo, desde ahora entra con el nuevo (la contraseña es la misma).');
         }
     } elseif ($act === 'reset_pass') {
-        $pass = trim((string)($_POST['password'] ?? ''));
         $who = one('SELECT * FROM users WHERE id = ? AND office_id = ?', [(int)post('user_id'), $id]);
-        if (mb_strlen($pass) < 10) flash('La contraseña debe tener al menos 10 caracteres.', 'err');
-        elseif ($who) {
-            q('UPDATE users SET password_hash = ?, active = 1 WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $who['id']]);
-            q('DELETE FROM login_attempts WHERE k LIKE ?', ['login:' . $who['email'] . '|%']);
-            flash('Contraseña nueva de ' . $who['name'] . ': ' . $pass . ' · Mándasela junto con su correo (' . $who['email'] . ').');
+        if ($who) {
+            $pass = reset_user_password($who);
+            flash('Contraseña nueva de ' . $who['name'] . ': ' . $pass . ' · Cópiala ahora y mándasela junto con su correo (' . $who['email'] . '). No se vuelve a mostrar.');
         }
     } elseif ($act === 'delete_office') {
         if ((int)$office['active'] === 1) {
@@ -123,8 +120,8 @@ page_start($office['name'], ['nav' => $u, 'active' => 'admin']);
       <?= !(int)$x['active'] ? ' · <b style="color:var(--red)">Inactivo</b>' : '' ?>
       <br><span class="small muted"><?= $x['last_login_at'] ? 'Último acceso: ' . h(date('d/m/Y H:i', strtotime($x['last_login_at']))) : 'Todavía no ha entrado' ?></span>
       <div class="actions" style="margin-top:8px">
-        <form method="post" class="inline-form actions"><?= csrf_field() ?><input type="hidden" name="action" value="reset_pass"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
-          <input type="text" name="password" value="<?= h(readable_password()) ?>" minlength="10" style="max-width:220px;min-height:38px;margin:0" aria-label="Contraseña nueva"><button class="btn btn-sm btn-ghost">Restablecer contraseña</button></form>
+        <form method="post" class="inline-form actions" data-confirm="¿Crear una contraseña nueva para <?= h($x['name']) ?>? La anterior deja de funcionar."><?= csrf_field() ?><input type="hidden" name="action" value="reset_pass"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
+          <button class="btn btn-sm btn-ghost">Restablecer contraseña</button></form>
         <details class="edit-user" style="flex-basis:100%"><summary class="btn btn-sm btn-ghost">Editar nombre, correo o rol</summary>
           <form method="post" class="form" style="margin-top:10px"><?= csrf_field() ?><input type="hidden" name="action" value="edit_user"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
             <div class="grid2">

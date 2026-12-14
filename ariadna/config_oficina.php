@@ -30,6 +30,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('INSERT IGNORE INTO office_training_dates (office_id, tdate) VALUES (?, ?)', [$office['id'], $d]);
             flash('Fecha agregada.');
         }
+    } elseif ($act === 'team_add') {
+        $email = mb_strtolower(trim(post('email')));
+        $role = post('role');
+        $name = trim(post('name'));
+        $target = ['id' => 0, 'role' => $role, 'office_id' => $office['id']];
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, ['gerente', 'team_leader'], true) || !can_manage_user($u, $target)) {
+            flash('Revisa el nombre, el correo y el puesto.', 'err');
+        } elseif (val('SELECT id FROM users WHERE email = ?', [$email])) {
+            flash('Ya existe una cuenta con ese correo. Si es de alguien que ya no está, primero bórrala.', 'err');
+        } else {
+            $pass = readable_password();
+            create_user((int)$office['id'], $name, $email, $pass, $role);
+            flash('Listo, diste de alta a ' . $name . '. Mándale por WhatsApp su correo (' . $email . ') y su contraseña: ' . $pass . ' · Cópiala ahora: no se vuelve a mostrar. Entra en ' . prog_base_url(office_programs($office)[0]) . ' y la puede cambiar en «Mi cuenta».');
+        }
+        redirect($self . '#equipo');
+    } elseif ($act === 'team_reset') {
+        $t = one('SELECT * FROM users WHERE id = ? AND office_id = ?', [(int)post('user_id'), $office['id']]);
+        if ($t && can_manage_user($u, $t)) {
+            $pass = reset_user_password($t);
+            flash('Contraseña nueva de ' . $t['name'] . ': ' . $pass . ' · Cópiala ahora y mándasela junto con su correo (' . $t['email'] . '). No se vuelve a mostrar.');
+        } else {
+            flash('No tienes permiso para cambiar a esa persona.', 'err');
+        }
+        redirect($self . '#equipo');
     } elseif (in_array($act, ['team_toggle', 'team_delete'], true)) {
         $t = one('SELECT * FROM users WHERE id = ? AND office_id = ?', [(int)post('user_id'), $office['id']]);
         if (!$t || !can_manage_user($u, $t)) {
@@ -114,7 +138,7 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
 <?php if ($canTeam): ?>
 <div class="card" id="equipo">
   <h2>Equipo de la oficina</h2>
-  <p class="small muted">El director puede desactivar y borrar a gerentes y team leaders; el gerente, a team leaders. Primero se desactiva (ya no puede entrar) y después, si no va a regresar, se borra. Para agregar a alguien nuevo o cambiar su correo, escríbele a Oscar.</p>
+  <p class="small muted">El director da de alta, desactiva y borra a gerentes y team leaders; el gerente, a team leaders. Para quitar a alguien, primero se desactiva (ya no puede entrar) y después, si no va a regresar, se borra. Para cambiar el correo de alguien, escríbele a Oscar.</p>
   <?php foreach ($team as $x): $can = can_manage_user($u, $x); ?>
     <div class="plan-act">
       <b><?= h($x['name']) ?></b> · <?= h(ROLE_LABELS[$x['role']] ?? $x['role']) ?> · <span class="muted"><?= h($x['email']) ?></span>
@@ -122,6 +146,10 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
       <?php if ((int)$x['id'] === (int)$u['id']): ?><span class="muted small"> · eres tú</span><?php endif; ?>
       <?php if ($can): ?>
       <div class="actions" style="margin-top:8px">
+        <?php if ((int)$x['active']): ?>
+        <form method="post" class="inline-form" data-confirm="¿Crear una contraseña nueva para <?= h($x['name']) ?>? La anterior deja de funcionar."><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="team_reset"><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
+          <button class="btn btn-sm btn-ghost">Restablecer contraseña</button></form>
+        <?php endif; ?>
         <form method="post" class="inline-form" data-confirm="<?= (int)$x['active'] ? '¿Desactivar a ' . h($x['name']) . '? Ya no podrá entrar.' : '¿Activar otra vez a ' . h($x['name']) . '?' ?>"><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="team_toggle"><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
           <button class="btn btn-sm <?= (int)$x['active'] ? 'btn-danger' : 'btn-ghost' ?>"><?= (int)$x['active'] ? 'Desactivar' : 'Activar' ?></button></form>
         <?php if (!(int)$x['active']): ?>
@@ -132,6 +160,19 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
       <?php endif; ?>
     </div>
   <?php endforeach; ?>
+  <?php $roles = array_values(array_filter(['gerente', 'team_leader'], fn($r) => can_manage_user($u, ['id' => 0, 'role' => $r, 'office_id' => $office['id']]))); ?>
+  <?php if ($roles): ?>
+  <h3 style="margin-top:20px">Agregar persona</h3>
+  <form method="post" class="form"><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="team_add">
+    <div class="grid2">
+      <label>Nombre completo<input name="name" required maxlength="150"></label>
+      <label>Correo<input type="email" name="email" required autocapitalize="none"></label>
+    </div>
+    <label>Puesto<select name="role"><?php foreach ($roles as $r): ?><option value="<?= $r ?>"><?= h(ROLE_LABELS[$r]) ?></option><?php endforeach; ?></select></label>
+    <p class="small muted">Al guardar te muestro su contraseña para que se la mandes. La puede cambiar en «Mi cuenta».</p>
+    <button class="btn btn-main">Dar de alta</button>
+  </form>
+  <?php endif; ?>
 </div>
 <?php endif; ?>
 <?php page_end();

@@ -438,6 +438,15 @@ function readable_password(): string
     return $out;
 }
 
+/** Pone una contraseña nueva (legible) a un usuario, lo reactiva y le quita el bloqueo por intentos. Regresa la contraseña para mostrarla una sola vez. */
+function reset_user_password(array $who): string
+{
+    $pass = readable_password();
+    q('UPDATE users SET password_hash = ?, active = 1 WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $who['id']]);
+    q('DELETE FROM login_attempts WHERE k LIKE ?', ['login:' . $who['email'] . '|%']);
+    return $pass;
+}
+
 /** Borra para siempre una oficina inactiva: sus usuarios, asesores, registros y fotos. */
 function delete_office(int $officeId): bool
 {
