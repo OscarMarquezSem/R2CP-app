@@ -136,6 +136,7 @@ html { scroll-behavior: smooth; }
     <a href="#control">Punto de control</a>
     <a href="#evaluacion">Evaluación</a>
     <a href="#ritmo">Tu ritmo</a>
+    <a href="#equipos">Equipos</a>
     <a href="#semaforo">Semáforo</a>
     <a href="#correos">Correos</a>
     <a href="#reglas">Reglas de oro</a>
@@ -320,8 +321,48 @@ html { scroll-behavior: smooth; }
     </div>
   </section>
 
+  <section id="equipos">
+    <h2>11. Equipos y competencia entre equipos</h2>
+    <div class="note">Cuando la oficina tiene varios team leaders, cada uno lleva <b>su equipo</b>. Cada TL se concentra en sus asesores, y la competencia de la semana motiva a todos a registrar mejor su actividad.</div>
+    <div class="card">
+      <h3>Cómo se arman (director o gerente)</h3>
+      <ol class="list">
+        <li>Ve a <b>Configuración → Equipos</b>.</li>
+        <li>En <b>«¿Con quién va cada asesor?»</b>, elige el TL de cada asesor y toca <b>Guardar equipos</b>.</li>
+        <li>Al dar de alta a un asesor nuevo, elige su TL en el mismo formulario. También se cambia en su detalle, en «Datos del asesor».</li>
+        <li>Si la oficina tiene <b>un solo TL</b>, todos los asesores quedan con él sin hacer nada. Si un TL da de alta a un asesor, queda en su equipo.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>El nombre del equipo</h3>
+      <p>En <b>Configuración → Equipos</b>. Cada TL le pone nombre al suyo, por ejemplo «Los Tiburones», y lo cambia cuando quiera. El director y el gerente pueden cambiar el de cualquier equipo. Si no tiene nombre, aparece como «Equipo de» y el nombre del TL.</p>
+    </div>
+    <div class="grid2">
+      <div class="card role"><h3>Qué ve el TL</h3><p>Solo a <b>sus asesores</b>: en su panel, en su detalle, en «Hoy vienen», en los Retos y en el recordatorio del día. El viernes recibe el reporte <b>de su equipo</b>. De los otros equipos solo ve los totales de la competencia.</p></div>
+      <div class="card role"><h3>Qué ven el director y el gerente</h3><p>A <b>todos los asesores</b>, con el nombre de su equipo en la lista. El viernes reciben el reporte completo de la oficina con la competencia.</p></div>
+    </div>
+    <div class="card">
+      <h3>La competencia de la semana</h3>
+      <p>Aparece hasta arriba del panel cuando hay dos equipos o más. Muestra la semana en curso (de lunes a hoy) y, con un botón, la semana pasada. También llega en el correo del viernes.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Equipo</th><th>Asesores</th><th>Llamadas</th><th>Leads</th><th>Operaciones</th><th>Días registrados</th></tr></thead>
+        <tbody><tr><td><b>Los Tiburones</b><br><span class="muted">Sofía Cano</span></td><td>8</td><td><b>402</b> 🏆<br><span class="muted">50 por asesor</span></td><td><b>6</b> 🏆<br><span class="muted">0.8 por asesor</span></td><td><b>2</b> 🏆<br><span class="muted">0.3 por asesor</span></td><td><b>90%</b> 🏆</td></tr><tr><td><b>Las Águilas</b><br><span class="muted">Pedro Ruiz</span></td><td>8</td><td><b>350</b><br><span class="muted">44 por asesor</span></td><td><b>5</b><br><span class="muted">0.6 por asesor</span></td><td><b>1</b><br><span class="muted">0.1 por asesor</span></td><td><b>74%</b></td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <ul class="list">
+        <li><b>Total y promedio por asesor:</b> así un equipo grande no gana solo por tener más gente. El 🏆 marca el mejor promedio de cada columna.</li>
+        <li><b>Operaciones</b> = captaciones + rentas + ventas (la venta cuenta aunque todavía no se escriture).</li>
+        <li><b>Días registrados:</b> de los días hábiles de la semana, cuántos registraron su día. Es el número que más depende del TL: un equipo que registra es un equipo que trabaja con método. En Edalo la tabla también incluye <b>recorridos</b>.</li>
+      </ul>
+      <p class="where">Úsala para reconocer, no para regañar: menciona al equipo que va arriba y celebra al que más subió de una semana a otra.</p>
+    </div>
+  </section>
+
   <section id="semaforo">
-    <h2>11. El semáforo</h2>
+    <h2>12. El semáforo</h2>
     <div class="sem">
       <div class="card"><h3><span class="dot v"></span>Verde</h3><p>Registra y avanza. <b>Reconócelo.</b> Un mensaje de «vas muy bien» vale mucho.</p></div>
       <div class="card"><h3><span class="dot a"></span>Amarillo</h3><p><b>2 días hábiles sin registrar</b>, faltó a <b>2 citas</b> contigo o <b>repite la Semana 2</b>. Llámale hoy.</p></div>
@@ -330,13 +371,13 @@ html { scroll-behavior: smooth; }
   </section>
 
   <section id="correos">
-    <h2>12. Correos que vas a recibir</h2>
+    <h2>13. Correos que vas a recibir</h2>
     <p class="muted" style="margin:0">Llegan de <b>Edalo · R²CP Elite</b> (edalo@oscarmarquez.com).</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Correo</th><th>Cuándo llega</th><th>Qué haces</th></tr></thead>
         <tbody>
-          <tr><td><b>Reporte semanal</b></td><td>Viernes 6 pm</td><td>Revísalo con tu equipo.</td></tr>
+          <tr><td><b>Reporte semanal</b></td><td>Viernes 6 pm</td><td>Director y gerente: el de toda la oficina. Cada TL: el de su equipo. Los dos traen la competencia de equipos.</td></tr>
           <tr><td><b>Repite la Semana 2</b></td><td>Cuando no completa su filtro</td><td>Acompáñalo con llamadas y recorridos.</td></tr>
           <tr><td><b>No completó su filtro</b></td><td>Al terminar la repetición sin cumplir</td><td>Decide si continúa.</td></tr>
           <tr><td><b>Asesor en rojo</b></td><td>Al pasar a rojo</td><td>Habla con él hoy.</td></tr>
@@ -348,7 +389,7 @@ html { scroll-behavior: smooth; }
   </section>
 
   <section id="reglas">
-    <h2>13. Reglas de oro</h2>
+    <h2>14. Reglas de oro</h2>
     <ul class="rules">
       <li><b>10 llamadas diarias, desde el día 1.</b> Sin prospección no hay leads, y sin leads no hay Semana 3.</li>
       <li><b>Que vengan a la oficina.</b> Cada video termina con su Reto contigo: no lo canceles ni dejes que se lo salte.</li>
@@ -360,7 +401,7 @@ html { scroll-behavior: smooth; }
   </section>
 
   <section id="dudas">
-    <h2>14. Dudas comunes</h2>
+    <h2>15. Dudas comunes</h2>
     <div>
       <details><summary>El asesor perdió su enlace</summary><p>En su detalle toca <b>Enviar enlace por WhatsApp</b>. Si crees que alguien más lo tiene, usa <b>Generar enlace nuevo</b>; el anterior deja de funcionar.</p></details>
       <details><summary>Se le olvidó su PIN</summary><p>En su detalle toca <b>Restablecer PIN</b>. La próxima vez que entre, Edalo le pide crear uno nuevo. Lo puede hacer el director, el gerente o el team leader.</p></details>
@@ -369,7 +410,6 @@ html { scroll-behavior: smooth; }
       <details><summary>Hay que empezar su curso de nuevo</summary><p>Si se dio de alta antes de tiempo o hizo pruebas, en su detalle usa <b>Reiniciar su curso</b> y elige la fecha en que empieza. Se borra lo que registró y arranca desde el Día 1; su enlace y su PIN siguen igual. Si solo quieres mover su fecha sin borrar nada, cámbiala en <b>Datos del asesor</b>. Lo pueden hacer el director y el gerente.</p></details>
       <details><summary>Un asesor ya no va a regresar</summary><p>Primero, en su detalle, toca <b>Dar de baja</b> y escribe el motivo. Si ya no va a volver, en ese mismo lugar aparece <b>Borrar asesor para siempre</b>: se borran su avance, sus registros y sus fotos, y deja de aparecer en tu panel. Lo pueden hacer el director y el gerente. Si un día regresa, se le da de alta otra vez.</p></details>
       <details><summary>Alguien del equipo dejó la oficina</summary><p>En <b>Configuración → Equipo de la oficina</b> toca <b>Desactivar</b>: ya no puede entrar. Si no va a regresar, toca <b>Borrar</b>. El director puede hacerlo con gerentes y team leaders; el gerente, con team leaders. Para cambiar su correo, escríbele a Oscar.</p></details>
-      <details><summary>Equipos y competencia entre equipos</summary><p>Si tu oficina tiene varios team leaders, cada asesor va en el equipo de uno. El director o el gerente lo eligen al dar de alta al asesor, en su detalle o en <b>Configuración → Equipos</b>, donde pueden asignar a todos de una vez. Cada TL ve solo a sus asesores y recibe el viernes el reporte de su equipo. El TL, el gerente o el director le ponen nombre al equipo. En el panel, todos ven la <b>Competencia de equipos</b> de la semana: total y promedio por asesor de contactos, citas, operaciones (captaciones, rentas y ventas) y días registrados. 🏆 marca el mejor promedio.</p></details>
       <details><summary>Mis asesores usan un CRM o una bolsa inmobiliaria</summary><p>En <b>Configuración → Sistema de contactos</b> actívalo y escribe cómo se llama. Cada día hábil tus asesores verán «Agrega tus contactos de hoy a tu [nombre]». Es opcional: no cuenta para su semáforo, su avance ni su evaluación.</p></details>
       <details><summary>Dar de alta a un gerente o team leader</summary><p>En <b>Configuración → Equipo de la oficina → Agregar persona</b> escribe su nombre, su correo y su puesto. Al guardar, la app te muestra su contraseña <b>una sola vez</b>: cópiala y mándasela por WhatsApp con su correo. El director da de alta gerentes y team leaders; el gerente, team leaders. Si alguien olvida su contraseña, toca <b>Restablecer contraseña</b> junto a su nombre y te muestra una nueva.</p></details>
       <details><summary>Se le olvidó registrar su día</summary><p>A la mañana siguiente, hasta las 12:00, Edalo le propone registrar el día anterior.</p></details>
