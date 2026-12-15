@@ -173,6 +173,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'save' && $ctx) 
         $r = !empty($L['renta_closed']) ? 1 : 0;
         q('UPDATE advisors SET ind_cap_done = ?, ind_cap_date = ?, ind_oferta_done = ?, ind_oferta_date = ?, ind_inq_done = ?, ind_inq_date = ?, renta_closed = ?, renta_date = ? WHERE id = ?',
             array_merge($vals, [$r, $r ? ($d('renta_date') ?? $date) : null, $adv['id']]));
+        $v = !empty($L['venta_done']) ? 1 : 0;
+        q('UPDATE advisors SET venta_done = ?, venta_date = ? WHERE id = ?', [$v, $v ? ($d('venta_date') ?? $date) : null, $adv['id']]);
     } elseif (isset($_POST['logros'])) {
         $L = (array)$_POST['logros'];
         $ohDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($L['oh_date'] ?? '')) ? $L['oh_date'] : null;
@@ -182,6 +184,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'save' && $ctx) 
             !empty($L['cap_precio']) ? 1 : 0, !empty($L['cap_docs']) ? 1 : 0, !empty($L['cap_disp']) ? 1 : 0,
             !empty($L['renta_closed']) ? 1 : 0, $rDate, $adv['id'],
         ]);
+        $vOn = !empty($L['venta_done']) ? 1 : 0;
+        $vDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($L['venta_date'] ?? '')) ? $L['venta_date'] : null;
+        q('UPDATE advisors SET venta_done = ?, venta_date = ? WHERE id = ?', [$vOn, $vOn ? ($vDate ?? $date) : null, $adv['id']]);
     }
     db()->commit();
 

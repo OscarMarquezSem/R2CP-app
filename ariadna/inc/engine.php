@@ -485,6 +485,14 @@ function day_items(array $ctx, array $o = []): array
             }
             $items[] = $it;
         }
+        // Opcional, solo si la oficina lo activó: registrar los contactos en su sistema. No cuenta para resultados.
+        if ($office && (int)($office['crm_enabled'] ?? 0) === 1) {
+            $crm = trim((string)($office['crm_name'] ?? '')) ?: 'CRM';
+            $items[] = ['key' => 'CRM', 'id' => 0, 'title' => 'Agrega tus contactos de hoy a tu ' . $crm, 'minutes' => null,
+                'guide' => 'Registra en ' . $crm . ' a las personas con las que hablaste hoy, con su teléfono y el siguiente paso. Así tu oficina te ayuda a darles seguimiento. Márcala cuando lo hagas; no afecta tu semáforo.',
+                'kind' => 'check', 'week' => $ctx['week'], 'day' => 0, 'origin' => 'RUTINA DIARIA · OPCIONAL', 'routine' => true,
+                'video_url' => null, 'help' => [], 'session' => null, 'pending_session' => false];
+        }
     }
     // Si hoy hay sesión en la oficina, la cita con el TL va después (es la misma visita).
     $hasSession = (bool)array_filter($acts, fn($a) => !empty($a['session']));
@@ -656,6 +664,8 @@ function advisor_stats(array $adv, array $office, ?string $today = null): array
                 if ($it['kind'] === 'video' && !isset($vidFirst[$it['id']])) $vidFirst[$it['id']] = ['date' => $date, 'week' => $w];
                 if ($date <= $today && $date >= $since) $assignedA[$it['key']] = true;
                 $weekA[$w][$it['key']] = true;
+            } elseif ($it['key'] === 'CRM') {
+                continue;   // el CRM es opcional: no cuenta para resultados
             } else {
                 $isDone = isset($logs[$date]['items'][$it['key']]) && (int)$logs[$date]['items'][$it['key']]['done'] === 1;
                 $weekOther[$w]++;
@@ -936,6 +946,142 @@ function office_unscheduled(array $office, ?array $rows = null): array
     return array_values($need);
 }
 
+// ---------------------------------------------------------------------------
+// Equipos por Team Leader
+// ---------------------------------------------------------------------------
+/** Team leaders activos de la oficina. */
+function office_tls(array $office): array
+{
+    return all("SELECT * FROM users WHERE office_id = ? AND role = 'team_leader' AND active = 1 ORDER BY name", [$office['id']]);
+}
+
+/** Nombre del equipo: el que le pusieron o «Equipo de Sofía». */
+function team_label(array $tl): string
+{
+    $n = trim((string)($tl['team_name'] ?? ''));
+    return $n !== '' ? $n : 'Equipo de ' . first_name($tl['name']);
+}
+
+/** El TL ve solo a los asesores de su equipo; director, gerente y administrador ven a todos. */
+function user_sees_advisor(array $u, array $adv): bool
+{
+    if ($u['role'] !== 'team_leader') return true;
+    return (int)($adv['tl_user_id'] ?? 0) === (int)$u['id'];
+}
+
+/** Filtra las filas (asesor + estadísticas) a las que puede ver este usuario. */
+function rows_for_user(array $rows, array $u): array
+{
+    if ($u['role'] !== 'team_leader') return $rows;
+    return array_values(array_filter($rows, fn($r) => user_sees_advisor($u, $r['adv'])));
+}
+
+/** Correos del director y del gerente, más el del TL del asesor (si tiene). */
+function advisor_staff_recipients(array $office, array $adv, array $roles = ['director', 'gerente']): array
+{
+    $to = office_recipients((int)$office['id'], $roles);
+    if (!empty($adv['tl_user_id'])) {
+        $e = val("SELECT email FROM users WHERE id = ? AND office_id = ? AND active = 1", [$adv['tl_user_id'], $office['id']]);
+        if ($e) $to[] = (string)$e;
+    }
+    return array_values(array_unique($to));
+}
+
+/**
+ * Competencia de equipos de un programa entre dos fechas: por cada equipo, asesores, totales y promedio por asesor
+ * de los números del día, operaciones (captaciones + rentas + ventas) y % de días registrados.
+ */
+function team_competition(array $office, array $rowsAll, string $prog, string $from, string $to): array
+{
+    $tls = [];
+    foreach (office_tls($office) as $t) $tls[(int)$t['id']] = $t;
+    $today = office_today($office);
+    $fields = $prog === 'industrial' ? ['llamadas' => 'Llamadas', 'recorridos' => 'Recorridos', 'leads' => 'Leads'] : ['contactos' => 'Contactos', 'citas' => 'Citas'];
+    $teams = [];
+    foreach ($rowsAll as $r) {
+        $a = $r['adv']; $s = $r['stats'];
+        if (advisor_program($a) !== $prog || !$s['started'] || ($a['decision'] ?? '') === 'no_continua') continue;
+        $tid = isset($tls[(int)($a['tl_user_id'] ?? 0)]) ? (int)$a['tl_user_id'] : 0;
+        if (!isset($teams[$tid])) $teams[$tid] = ['id' => $tid, 'name' => $tid ? team_label($tls[$tid]) : 'Sin equipo', 'tl' => $tid ? $tls[$tid]['name'] : '',
+            'n' => 0, 'sum' => array_fill_keys(array_keys($fields), 0), 'ops' => 0, 'exp' => 0, 'logged' => 0];
+        $T =& $teams[$tid];
+        $T['n']++;
+        foreach ($s['logs'] as $d => $l) {
+            if ($d < $from || $d > $to) continue;
+            foreach ($fields as $f => $_) $T['sum'][$f] += (int)($l[$f] ?? 0);
+            if ($prog === 'residencial') $T['ops'] += (int)($l['captaciones'] ?? 0);
+        }
+        $inRange = fn($d) => $d && $d >= $from && $d <= $to;
+        if ($prog === 'industrial' && (int)($a['ind_cap_done'] ?? 0) === 1 && $inRange($a['ind_cap_date'] ?? null)) $T['ops']++;
+        if ((int)($a['renta_closed'] ?? 0) === 1 && $inRange($a['renta_date'] ?? null)) $T['ops']++;
+        if ((int)($a['venta_done'] ?? 0) === 1 && $inRange($a['venta_date'] ?? null)) $T['ops']++;
+        $since = $s['since'] ?? $a['start_date'];
+        foreach ($s['schedule'] as $d => $c) {
+            if ($d < $from || $d > $to || $d < $since || $d > $today || !in_array($c['type'], ['plan', 'catchup'], true)) continue;
+            if ($d === $today && !isset($s['logs'][$d])) continue;   // hoy cuenta solo si ya registró
+            $T['exp']++;
+            if (isset($s['logs'][$d])) $T['logged']++;
+        }
+        unset($T);
+    }
+    $realTeams = count(array_filter(array_keys($teams), fn($k) => $k !== 0));
+    foreach ($teams as &$T) {
+        $T['pct'] = $T['exp'] ? (int)round($T['logged'] / $T['exp'] * 100) : 0;
+        $T['avg'] = [];
+        foreach ($T['sum'] as $f => $v) $T['avg'][$f] = $T['n'] ? round($v / $T['n'], 1) : 0;
+        $T['ops_avg'] = $T['n'] ? round($T['ops'] / $T['n'], 1) : 0;
+    }
+    unset($T);
+    uasort($teams, fn($x, $y) => [$x['id'] === 0, $y['pct']] <=> [$y['id'] === 0, $x['pct']]);   // «Sin equipo» al final
+    // El mejor de cada columna (por promedio por asesor), solo entre equipos con TL
+    $best = [];
+    foreach (array_merge(array_keys($fields), ['ops', 'pct']) as $k) {
+        $max = null;
+        foreach ($teams as $T) {
+            if ($T['id'] === 0) continue;
+            $v = $k === 'ops' ? $T['ops_avg'] : ($k === 'pct' ? $T['pct'] : $T['avg'][$k]);
+            if ($v > 0 && ($max === null || $v > $max)) $max = $v;
+        }
+        $best[$k] = $max;
+    }
+    return ['teams' => array_values($teams), 'fields' => $fields, 'best' => $best, 'real' => $realTeams, 'from' => $from, 'to' => $to, 'prog' => $prog];
+}
+
+/** Tabla de la competencia de equipos (panel y correo). $myTeam resalta el equipo del TL que la ve. */
+function competition_table_html(array $c, int $myTeam = 0, bool $email = false): string
+{
+    $td = $email ? ' style="padding:8px;border-bottom:1px solid #E6DECB;font-size:13px;vertical-align:top"' : '';
+    $th = $email ? ' style="padding:8px;border-bottom:1px solid #E6DECB;font-size:12px;text-align:left;background:#F1EBDC"' : '';
+    $cell = function ($total, $avg, $isBest) use ($td, $email): string {
+        $trophy = $isBest ? ($email ? ' 🏆' : ' <span class="trophy" title="Mejor promedio">🏆</span>') : '';
+        return '<td' . $td . ($email ? '' : ' class="n"') . '><b>' . h((string)$total) . '</b>' . $trophy . '<br><span class="small muted"' . ($email ? ' style="color:#5F6576;font-size:12px"' : '') . '>' . h(str_replace('.', '.', (string)$avg)) . ' por asesor</span></td>';
+    };
+    $h = '<div class="tbl-wrap"><table class="tbl comp-tbl"' . ($email ? ' cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"' : '') . '><thead><tr><th' . $th . '>Equipo</th><th' . $th . '>Asesores</th>';
+    foreach ($c['fields'] as $l) $h .= '<th' . $th . '>' . h($l) . '</th>';
+    $h .= '<th' . $th . '>Operaciones</th><th' . $th . '>Días registrados</th></tr></thead><tbody>';
+    foreach ($c['teams'] as $T) {
+        $mine = $myTeam && $T['id'] === $myTeam;
+        $h .= '<tr' . ($mine && !$email ? ' class="comp-mine"' : '') . '><td' . $td . '><b>' . h($T['name']) . '</b>' . ($T['tl'] ? '<br><span class="small muted"' . ($email ? ' style="color:#5F6576;font-size:12px"' : '') . '>' . h($T['tl']) . ($mine ? ' · tu equipo' : '') . '</span>' : '') . '</td>'
+            . '<td' . $td . ($email ? '' : ' class="n"') . '>' . (int)$T['n'] . '</td>';
+        foreach ($c['fields'] as $f => $_) $h .= $cell($T['sum'][$f], $T['avg'][$f], $T['id'] && $c['best'][$f] !== null && $T['avg'][$f] == $c['best'][$f]);
+        $h .= $cell($T['ops'], $T['ops_avg'], $T['id'] && $c['best']['ops'] !== null && $T['ops_avg'] == $c['best']['ops']);
+        $isBest = $T['id'] && $c['best']['pct'] !== null && $T['pct'] == $c['best']['pct'];
+        $h .= '<td' . $td . ($email ? '' : ' class="n"') . '><b>' . (int)$T['pct'] . '%</b>' . ($isBest ? ($email ? ' 🏆' : ' <span class="trophy" title="Mejor">🏆</span>') : '') . '</td></tr>';
+    }
+    $h .= '</tbody></table></div>';
+    $h .= '<p class="small muted"' . ($email ? ' style="color:#5F6576;font-size:12px"' : '') . '>Operaciones = captaciones + rentas + ventas. 🏆 = mejor promedio por asesor.</p>';
+    return $h;
+}
+
+/** Lunes y domingo de esta semana (o de la pasada) en la zona horaria de la oficina. */
+function competition_range(array $office, bool $last = false): array
+{
+    $t = office_today($office);
+    $mon = add_days($t, -(iso_weekday($t) - 1));
+    if ($last) $mon = add_days($mon, -7);
+    return [$mon, $last ? add_days($mon, 6) : $t];
+}
+
 function office_advisors_stats(array $office, bool $onlyActive = true): array
 {
     $rows = [];
@@ -1116,11 +1262,12 @@ function kind_prefix(string $kind): string
 }
 
 /** Texto para pegar en el grupo de WhatsApp de la oficina. */
-function daily_reminder_text(array $office): string
+function daily_reminder_text(array $office, ?array $u = null): string
 {
     $today = office_today($office);
     $lines = [];
     foreach (all('SELECT * FROM advisors WHERE office_id = ? AND active = 1 AND (decision IS NULL OR decision <> \'no_continua\') ORDER BY name', [$office['id']]) as $a) {
+        if ($u && !user_sees_advisor($u, $a)) continue;
         $schedule = build_schedule($a, $office);
         $ctx = $schedule[$today] ?? null;
         if (!$ctx || $ctx['type'] === 'rest') continue;
@@ -1194,7 +1341,7 @@ function start_for_position(array $office, string $program, int $week, int $day)
     return null;
 }
 
-function create_advisor(array $office, string $name, string $phone, ?string $email, string $start, string $program = 'residencial'): int
+function create_advisor(array $office, string $name, string $phone, ?string $email, string $start, string $program = 'residencial', ?int $tlUserId = null): int
 {
     if (!in_array($program, office_programs($office), true)) $program = office_programs($office)[0];
     q('INSERT INTO advisors (office_id, name, phone, email, start_date, token, program) VALUES (?,?,?,?,?,?,?)',
@@ -1203,6 +1350,10 @@ function create_advisor(array $office, string $name, string $phone, ?string $ema
     $a = one('SELECT * FROM advisors WHERE id = ?', [$id]);
     $closed = max(0, min(prog_weeks($program), intdiv(days_between($start, office_today($office)), 7)));
     q('UPDATE advisors SET training_date = ?, closed_weeks = ? WHERE id = ?', [find_training_date($office, $a), $closed, $id]);
+    // Su Team Leader: el que eligió la oficina o, si la oficina tiene un solo TL, ese.
+    $tls = array_column(office_tls($office), 'id');
+    if ($tlUserId && in_array($tlUserId, array_map('intval', $tls), true)) q('UPDATE advisors SET tl_user_id = ? WHERE id = ?', [$tlUserId, $id]);
+    elseif (count($tls) === 1) q('UPDATE advisors SET tl_user_id = ? WHERE id = ?', [(int)$tls[0], $id]);
     return $id;
 }
 

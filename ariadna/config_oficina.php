@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('UPDATE offices SET workdays = ?, pin_enabled = ?, training_weekday = ?, remind_morning = ?, remind_morning_hour = ?, remind_night = ?, remind_night_hour = ? WHERE id = ?',
             [implode(',', $wd), !empty($_POST['pin_enabled']) ? 1 : 0, ($tw >= 1 && $tw <= 7) ? $tw : null,
              !empty($_POST['remind_morning']) ? 1 : 0, $hm, !empty($_POST['remind_night']) ? 1 : 0, $hn, $office['id']]);
+        q('UPDATE offices SET crm_enabled = ?, crm_name = ? WHERE id = ?', [!empty($_POST['crm_enabled']) ? 1 : 0, mb_substr(trim(post('crm_name')), 0, 60) ?: 'CRM', $office['id']]);
         flash('Configuración guardada.');
     } elseif ($act === 'add_date') {
         $d = post('tdate');
@@ -30,6 +31,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('INSERT IGNORE INTO office_training_dates (office_id, tdate) VALUES (?, ?)', [$office['id'], $d]);
             flash('Fecha agregada.');
         }
+    } elseif ($act === 'team_name') {
+        $t = one("SELECT * FROM users WHERE id = ? AND office_id = ? AND role = 'team_leader'", [(int)post('user_id'), $office['id']]);
+        $can = $t && ($u['role'] !== 'team_leader' || (int)$t['id'] === (int)$u['id']);
+        if ($can) {
+            q('UPDATE users SET team_name = ? WHERE id = ?', [mb_substr(trim(post('team_name')), 0, 80) ?: null, $t['id']]);
+            flash('Nombre del equipo guardado.');
+        } else flash('Solo puedes cambiar el nombre de tu propio equipo.', 'err');
+        redirect($self . '#equipos');
+    } elseif ($act === 'team_assign' && in_array($u['role'], ['admin', 'director', 'gerente'], true)) {
+        $valid = array_map('intval', array_column(office_tls($office), 'id'));
+        foreach ((array)($_POST['tl'] ?? []) as $aid => $tid) {
+            $tid = (int)$tid;
+            if ($tid !== 0 && !in_array($tid, $valid, true)) continue;
+            q('UPDATE advisors SET tl_user_id = ? WHERE id = ? AND office_id = ?', [$tid ?: null, (int)$aid, $office['id']]);
+        }
+        flash('Equipos guardados.');
+        redirect($self . '#equipos');
     } elseif ($act === 'team_add') {
         $email = mb_strtolower(trim(post('email')));
         $role = post('role');
@@ -63,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash((int)$t['active'] ? $t['name'] . ' quedó inactivo: ya no puede entrar.' : $t['name'] . ' puede volver a entrar.');
         } elseif (!(int)$t['active']) {
             q('DELETE FROM users WHERE id = ? AND active = 0', [$t['id']]);
+            q('UPDATE advisors SET tl_user_id = NULL WHERE tl_user_id = ?', [$t['id']]);   // su equipo queda «Sin equipo»
             flash($t['name'] . ' se borró. Si regresa, el administrador lo da de alta otra vez.');
         }
         redirect($self);
@@ -112,6 +131,10 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
       <label>Hora<select name="remind_night_hour"><?php for ($i = 17; $i <= 22; $i++) echo '<option value="' . $i . '"' . ((int)$office['remind_night_hour'] === $i ? ' selected' : '') . '>' . $i . ':00</option>'; ?></select></label>
     </div>
     <p class="small muted">Si se le olvida, a la mañana siguiente Ariadna le propone registrar el día anterior, hasta las <?= (int)setting('ayer_until_hour') ?>:00.</p>
+    <h2>Sistema de contactos (opcional)</h2>
+    <label class="check"><input type="checkbox" name="crm_enabled" value="1" <?= (int)($office['crm_enabled'] ?? 0) ? 'checked' : '' ?>> Mis asesores registran sus contactos en un sistema (CRM o bolsa inmobiliaria)</label>
+    <label>¿Cómo se llama? <input name="crm_name" maxlength="60" value="<?= h($office['crm_name'] ?? 'CRM') ?>" placeholder="Ej. CRM, Wiggot, EasyBroker, bolsa inmobiliaria"></label>
+    <p class="small muted">Si lo activas, cada día hábil tus asesores ven «Agrega tus contactos de hoy a tu [nombre]». Es opcional: no cuenta para su semáforo, su avance ni su evaluación.</p>
     <h2>Seguridad</h2>
     <label class="check"><input type="checkbox" name="pin_enabled" value="1" <?= (int)$office['pin_enabled'] ? 'checked' : '' ?>> Pedir a los asesores un PIN de 4 dígitos además de su enlace</label>
     <button class="btn btn-main">Guardar</button>
@@ -135,6 +158,36 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
     <div style="align-self:end;margin-bottom:14px"><button class="btn">Agregar fecha</button></div>
   </form>
 </div>
+<?php $tlsE = office_tls($office); if ($tlsE): ?>
+<div class="card" id="equipos">
+  <h2>Equipos</h2>
+  <p class="small muted">Cada Team Leader tiene su equipo. El TL ve solo a sus asesores y recibe el reporte del viernes de su equipo; en el panel, todos ven la competencia de equipos. El nombre lo puede cambiar el TL, el gerente o el director.</p>
+  <?php foreach ($tlsE as $t): $canName = $u['role'] !== 'team_leader' || (int)$t['id'] === (int)$u['id']; $nA = (int)val('SELECT COUNT(*) FROM advisors WHERE office_id = ? AND active = 1 AND tl_user_id = ?', [$office['id'], $t['id']]); ?>
+    <div class="plan-act">
+      <b><?= h(team_label($t)) ?></b> · <span class="muted">TL: <?= h($t['name']) ?> · <?= $nA ?> <?= $nA === 1 ? 'asesor' : 'asesores' ?></span>
+      <?php if ($canName): ?>
+      <form method="post" class="inline-form actions" style="margin-top:8px"><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="team_name"><input type="hidden" name="user_id" value="<?= (int)$t['id'] ?>">
+        <input name="team_name" maxlength="80" value="<?= h($t['team_name'] ?? '') ?>" placeholder="Ej. Los Tiburones" style="max-width:260px;min-height:38px;margin:0" aria-label="Nombre del equipo"><button class="btn btn-sm">Guardar nombre</button></form>
+      <?php endif; ?>
+    </div>
+  <?php endforeach; ?>
+  <?php if (in_array($u['role'], ['admin', 'director', 'gerente'], true) && count($tlsE) > 0):
+    $advsE = all("SELECT id, name, program, tl_user_id FROM advisors WHERE office_id = ? AND active = 1 AND (decision IS NULL OR decision <> 'no_continua') ORDER BY name", [$office['id']]); ?>
+    <h3 style="margin-top:20px">¿Con quién va cada asesor?</h3>
+    <?php if (!$advsE): ?><p class="muted">Aún no hay asesores activos.</p><?php else: ?>
+    <form method="post" class="form"><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="team_assign">
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Asesor</th><th>Team Leader</th></tr></thead><tbody>
+      <?php foreach ($advsE as $x): ?>
+        <tr><td><?= h($x['name']) ?><?= count(office_programs($office)) > 1 ? ' <span class="prog-chip p-' . h($x['program']) . '">' . h(P($x['program'])['name']) . '</span>' : '' ?></td>
+          <td><select name="tl[<?= (int)$x['id'] ?>]" style="margin:0"><option value="0">Sin equipo</option><?php foreach ($tlsE as $t): ?><option value="<?= (int)$t['id'] ?>" <?= (int)($x['tl_user_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= h($t['name'] . ' · ' . team_label($t)) ?></option><?php endforeach; ?></select></td></tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+      <button class="btn btn-main">Guardar equipos</button>
+    </form>
+    <?php endif; ?>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php if ($canTeam): ?>
 <div class="card" id="equipo">
   <h2>Equipo de la oficina</h2>

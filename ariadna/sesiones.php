@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $today = office_today($office);
-$rows = office_advisors_stats($office);
+$rows = rows_for_user(office_advisors_stats($office), $u);
 $need = [];
 foreach (office_unscheduled($office, $rows) as $n) $need[(int)$n['activity']['id']] = $n['names'];
 // Quién la necesita aunque ya tenga fecha (asesores en esa semana o antes, que no la han tomado)

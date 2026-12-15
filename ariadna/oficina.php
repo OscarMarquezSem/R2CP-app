@@ -30,12 +30,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'add') {
     elseif (!$err && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) $err = 'La fecha de inicio no es válida.';
     if ($err) { flash($err, 'err'); redirect('oficina.php' . ($qs ? '?' . $qs : '') . '#alta'); }
     $prog = in_array(post('program'), office_programs($office), true) ? post('program') : office_programs($office)[0];
-    $id = create_advisor($office, $name, $phone, $email ?: null, $start, $prog);
+    // Su TL: el director o el gerente lo eligen; si lo da de alta un TL, queda en su equipo.
+    $tlAlta = $u['role'] === 'team_leader' ? (int)$u['id'] : ((int)post('tl_user_id') ?: null);
+    $id = create_advisor($office, $name, $phone, $email ?: null, $start, $prog, $tlAlta);
     flash('Listo, diste de alta a ' . $name . ($posW > 1 || $posD > 1 ? '. Hoy le toca la Semana ' . $posW . ', Día ' . $posD . ' (su fecha de inicio quedó el ' . fecha_larga($start) . '); lo anterior no le cuenta como falta' : '') . '. Ahora envíale su enlace por WhatsApp.');
     redirect('asesor.php?id=' . $id . $amp);
 }
 
-$rowsAll = office_advisors_stats($office);
+$officeRows = office_advisors_stats($office);
+$rowsAll = rows_for_user($officeRows, $u);   // el TL ve solo a su equipo
+$isTL = $u['role'] === 'team_leader';
+$tlsOffice = office_tls($office);
+$lastWeek = ($_GET['semana'] ?? '') === 'pasada';
 // Pestañas Todos · Ariadna · Edalo (solo si la oficina tiene los dos programas)
 $progs = office_programs($office);
 $multi = count($progs) > 1;
@@ -46,7 +52,7 @@ $counts = ['verde' => 0, 'amarillo' => 0, 'rojo' => 0];
 $inProgram = 0;
 foreach ($rows as $r) { $counts[$r['stats']['status']['color']]++; if (!$r['stats']['finished']) $inProgram++; }
 $noTraining = advisors_without_training($office);
-$reminder = daily_reminder_text($office);
+$reminder = daily_reminder_text($office, $u);
 $attention = array_values(array_filter($rows, fn($r) => $r['stats']['status']['action'] !== ''));
 $unscheduled = office_unscheduled($office, $rows);
 $waReport = weekly_report_text($office, $rowsAll);
@@ -87,6 +93,22 @@ page_start('Asesores', ['nav' => $u, 'office' => $office, 'active' => 'oficina',
   <div class="kpi"><span class="kpi-v"><?= $counts['rojo'] ?></span><span class="kpi-l"><?= status_badge('rojo') ?></span></div>
 </div>
 
+<?php
+// Competencia de equipos (solo si el programa tiene 2 equipos o más)
+[$cFrom, $cTo] = competition_range($office, $lastWeek);
+$compProgs = $tab === 'todos' ? $progs : [$tab];
+foreach ($compProgs as $cp) {
+    $comp = team_competition($office, $officeRows, $cp, $cFrom, $cTo);
+    if ($comp['real'] < 2) continue;
+    $myTeam = $isTL ? (int)$u['id'] : 0;
+    $weekUrl = fn(bool $past) => 'oficina.php?' . ltrim(($qs ? $qs . '&' : '') . ($tab !== 'todos' ? 'p=' . $tab . '&' : '') . ($past ? 'semana=pasada' : ''), '&');
+    echo '<div class="card comp"><div class="comp-head"><div><span class="eyebrow">Competencia de equipos' . ($multi ? ' · ' . h(P($cp)['name']) : '') . '</span>'
+        . '<h2 style="margin:2px 0 0">' . ($lastWeek ? 'La semana pasada' : 'Esta semana') . '</h2><p class="small muted" style="margin:0">' . h(fecha_corta($cFrom)) . ' al ' . h(fecha_corta($cTo)) . ' · total del equipo y promedio por asesor</p></div>'
+        . '<div class="tabs" style="margin:0"><a class="' . (!$lastWeek ? 'on' : '') . '" href="' . h($weekUrl(false)) . '">Esta semana</a><a class="' . ($lastWeek ? 'on' : '') . '" href="' . h($weekUrl(true)) . '">Semana pasada</a></div></div>';
+    echo competition_table_html($comp, $myTeam, false) . '</div>';
+}
+prog_set($tab === 'todos' ? $progs[0] : $tab);
+?>
 <?php $tlToday = [];
 foreach ($rows as $r) {
     $ctx = $r['stats']['ctx'];
@@ -142,6 +164,7 @@ if ($tlToday): ?>
   <?php foreach ($rows as $r): $a = $r['adv']; $s = $r['stats']; $st = $s['status']; ?>
     <tr>
       <td class="first"><a href="asesor.php?id=<?= (int)$a['id'] . $amp ?>"><b><?= h($a['name']) ?></b></a>
+        <?php if (!$isTL && count($tlsOffice) > 1): $tlOf = array_values(array_filter($tlsOffice, fn($t) => (int)$t['id'] === (int)($a['tl_user_id'] ?? 0)))[0] ?? null; ?><span class="small muted" style="display:block"><?= h($tlOf ? team_label($tlOf) : 'Sin equipo') ?></span><?php endif; ?>
         <?php if ($st['action']): ?><span class="action-hint"><?= h($st['action']) ?></span><?php endif; ?>
         <?php if ($a['decision'] === 'no_continua'): ?><span class="action-hint">No continúa en el programa</span><?php endif; ?></td>
       <?php if ($tab === 'todos'): ?><td data-l="Programa"><span class="prog-chip p-<?= h(advisor_program($a)) ?>"><?= h(P(advisor_program($a))['name']) ?></span></td><?php endif; ?>
@@ -168,7 +191,8 @@ if ($tlToday): ?>
 </table>
 </div>
 
-<?php $inactive = all('SELECT id, name FROM advisors WHERE office_id = ? AND active = 0 ORDER BY name', [$office['id']]);
+<?php $inactive = all('SELECT id, name, tl_user_id FROM advisors WHERE office_id = ? AND active = 0 ORDER BY name', [$office['id']]);
+$inactive = array_values(array_filter($inactive, fn($x) => user_sees_advisor($u, $x)));
 if ($inactive): ?>
   <p class="small muted">Dados de baja: <?php foreach ($inactive as $i => $x) echo ($i ? ', ' : '') . '<a href="asesor.php?id=' . (int)$x['id'] . $amp . '">' . h($x['name']) . '</a>'; ?></p>
 <?php endif; ?>
@@ -189,6 +213,9 @@ if ($inactive): ?>
       <label>Nombre completo<input name="name" required maxlength="150"></label>
       <label>Celular (10 dígitos)<input type="tel" name="phone" required inputmode="tel" placeholder="998 123 4567"></label>
       <label>Correo (opcional)<input type="email" name="email"></label>
+      <?php if (!$isTL && $tlsOffice): ?>
+      <label>Team Leader<select name="tl_user_id"><?php if (count($tlsOffice) > 1): ?><option value="">Sin equipo por ahora</option><?php endif; ?><?php foreach ($tlsOffice as $t): ?><option value="<?= (int)$t['id'] ?>"><?= h($t['name'] . ' · ' . team_label($t)) ?></option><?php endforeach; ?></select></label>
+      <?php endif; ?>
       <label>Fecha de inicio<input type="date" name="start_date" value="<?= h(office_today($office)) ?>"></label>
       <details class="ya-iba"><summary class="small"><b>¿Ya iba en el curso antes de darlo de alta?</b></summary>
         <p class="small muted">Elige qué le toca <b>hoy</b> y calculo su fecha de inicio. Lo anterior a hoy no le cuenta como falta ni le pone el semáforo en rojo, y no se le asigna capacitación interna si ya llevaba una semana o más.</p>

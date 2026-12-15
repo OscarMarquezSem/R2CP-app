@@ -185,6 +185,20 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (12):** sueltos en la carpeta de Ariadna: `asesor.php`, `admin_oficina.php`, `config_oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
 
+## Actualización 18 (`ariadna_actualizacion_18.zip`)
+
+**Qué trae:**
+1. **Equipos por Team Leader:** cada asesor va en el equipo de un TL. Lo eligen el director o el gerente (en el alta, en el detalle del asesor o en Configuración → Equipos, para todos de una vez). Si la oficina tiene un solo TL, todos quedan con él. Si un TL da de alta a un asesor, queda en su equipo.
+2. **El TL ve solo a sus asesores** (panel, detalle, Retos, sesiones, recordatorio y reporte de WhatsApp).
+3. **Nombre del equipo:** lo ponen y cambian el TL (solo el suyo), el gerente y el director.
+4. **Competencia de equipos** en el panel (esta semana o la pasada): total y promedio por asesor. Ariadna: contactos, citas, operaciones y días registrados. Edalo: llamadas, recorridos, leads, operaciones y días registrados. 🏆 al mejor promedio. Operaciones = captaciones + rentas + ventas.
+5. **Correos:** director y gerente reciben el reporte completo; cada TL, solo el de su equipo; todos con la competencia. La alerta roja, el punto de control y el filtro de Edalo le llegan también al TL del asesor.
+6. **CRM opcional:** la oficina lo activa en Configuración y le pone nombre; actividad diaria «Agrega tus contactos de hoy a tu [nombre]». No cuenta para semáforo, avance ni evaluación.
+7. **Venta** en «Mis logros» (los dos programas), con fecha. Cuenta en Operaciones, no en la evaluación.
+8. **Base de datos v6:** se actualiza sola al abrir la app (no hay `actualizar_plan.php`). Versión 1.7.0.
+
+**Archivos (15):** sueltos en la carpeta de Ariadna: `oficina.php`, `asesor.php`, `config_oficina.php`, `admin_oficina.php`, `sesiones.php`, `hoy.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `cron_tasks.php`, `hoy_view.php`. Dentro de `assets`: `style.css`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

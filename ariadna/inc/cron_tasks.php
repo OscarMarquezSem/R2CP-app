@@ -149,7 +149,7 @@ function send_red_alert(array $adv, array $office, array $s): void
         . '<p><b>Motivo:</b> ' . h($s['status']['reason']) . '</p><p><b>Te sugiero:</b> ' . h($s['status']['action']) . '</p>'
         . '<p>Semana ' . (int)$s['week'] . ' · Actividades cumplidas: ' . $s['pct'] . '% · ' . h(results_line($s['totals'])) . '</p>'
         . '<p><a href="' . h(panel_link($office, (int)$adv['id'])) . '" style="color:#C75D3A;font-weight:bold">Ver su detalle</a></p><p>— ' . h(P()['name']) . '</p>';
-    send_mail(office_recipients((int)$office['id'], ['director']), P()['name'] . ' · ' . $adv['name'] . ' pasó a rojo',
+    send_mail(advisor_staff_recipients($office, $adv, ['director']), P()['name'] . ' · ' . $adv['name'] . ' pasó a rojo',
         email_wrap('Alerta: asesor en rojo', $html), admin_recipients(), 'alerta_rojo', (int)$office['id'], (int)$adv['id']);
 }
 
@@ -163,7 +163,7 @@ function send_low_goals_alert(array $adv, array $office, int $week, array $low):
         . '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#F1EBDC;text-align:left"><th style="padding:8px">Meta</th><th style="padding:8px">Su meta</th><th style="padding:8px">Mínimo del programa</th></tr>' . $rows . '</table>'
         . '<p><b>Te sugiero:</b> hablar con él o ella hoy. Con estas metas es difícil que su arranque sea rentable; vale la pena revisar juntos su Mi Mapa y su compromiso con el curso.</p>'
         . '<p><a href="' . h(panel_link($office, (int)$adv['id'])) . '" style="color:#C75D3A;font-weight:bold">Ver su detalle</a></p><p>— ' . h(P()['name']) . '</p>';
-    send_mail(office_recipients((int)$office['id'], ['director']), P()['name'] . ' · ' . $adv['name'] . ' se puso metas por debajo del mínimo',
+    send_mail(advisor_staff_recipients($office, $adv, ['director']), P()['name'] . ' · ' . $adv['name'] . ' se puso metas por debajo del mínimo',
         email_wrap('Metas por debajo del mínimo', $html), admin_recipients(), 'metas_bajas', (int)$office['id'], (int)$adv['id']);
 }
 
@@ -181,7 +181,7 @@ function send_checkpoint_email(array $adv, array $office, array $s): void
     $html .= '<tr><td colspan="2"><b>Total</b></td><td align="center"><b>' . (int)$s['evaluation']['total'] . ' / 100</b></td></tr></table>'
         . '<p>' . h($s['evaluation']['level_text']) . '</p>'
         . '<p><a href="' . h(panel_link($office, (int)$adv['id'])) . '" style="color:#C75D3A;font-weight:bold">Registrar la decisión</a></p><p>— ' . h(P()['name']) . '</p>';
-    send_mail(office_recipients((int)$office['id']), P()['name'] . ' · Punto de control de ' . $adv['name'] . ': ' . ($cp['pass'] ? 'cumple' : 'no cumple'),
+    send_mail(advisor_staff_recipients($office, $adv), P()['name'] . ' · Punto de control de ' . $adv['name'] . ': ' . ($cp['pass'] ? 'cumple' : 'no cumple'),
         email_wrap('Punto de control · Semana 3', $html), admin_recipients(), 'punto_control', (int)$office['id'], (int)$adv['id']);
 }
 
@@ -201,7 +201,7 @@ function send_filtro_email(array $adv, array $office, array $s, bool $failed): v
         . '</p><p><b>Su filtro (semanas 1 y 2 juntas):</b></p><ul>' . $rows . '</ul>'
         . ($failed ? '' : '<p><b>Te sugiero:</b> acompáñalo esta semana con sus llamadas y recorridos. ' . h(ucfirst(filtro_falta_frase($f['faltan']))) . '.</p>')
         . '<p><a href="' . h(panel_link($office, (int)$adv['id'])) . '" style="color:#C75D3A;font-weight:bold">' . ($failed ? 'Registrar la decisión' : 'Ver su detalle') . '</a></p><p>— ' . h(P()['name']) . '</p>';
-    send_mail(office_recipients((int)$office['id'], ['director', 'gerente', 'team_leader']),
+    send_mail(advisor_staff_recipients($office, $adv),
         P()['name'] . ' · ' . $adv['name'] . ($failed ? ' no completó su filtro de la Semana 2' : ' repite la Semana 2'),
         email_wrap($failed ? 'Filtro de la Semana 2 · no cumplió' : 'Filtro de la Semana 2 · repite la semana', $html), [], 'filtro_s2', (int)$office['id'], (int)$adv['id']);
 }
@@ -259,19 +259,37 @@ function send_weekly_report(array $office): bool
 
 function send_weekly_report_one(array $office, array $all, array $sub, string $pg): bool
 {
+    // Competencia de equipos de la semana (si el programa tiene 2 equipos o más)
+    [$cFrom, $cTo] = competition_range($office);
+    $comp = team_competition($office, $all, $pg, $cFrom, $cTo);
+    $compHtml = $comp['real'] >= 2 ? '<h2 style="font-size:17px;margin:22px 0 8px">Competencia de equipos · esta semana</h2>' . competition_table_html($comp, 0, true) : '';
+    // Director y gerente: todos los asesores. Cada TL: solo su equipo.
+    $sent = send_weekly_report_mail($office, $all, $sub, $pg, office_recipients((int)$office['id'], ['director', 'gerente']), director_name((int)$office['id']), true, $compHtml, admin_recipients());
+    foreach (office_tls($office) as $tl) {
+        $mine = array_values(array_filter($sub, fn($r) => (int)($r['adv']['tl_user_id'] ?? 0) === (int)$tl['id']));
+        if (!$mine) continue;
+        $compMine = $comp['real'] >= 2 ? '<h2 style="font-size:17px;margin:22px 0 8px">Competencia de equipos · esta semana</h2>' . competition_table_html($comp, (int)$tl['id'], true) : '';
+        $sent = send_weekly_report_mail($office, $all, $mine, $pg, [$tl['email']], first_name($tl['name']), false, $compMine, [], team_label($tl)) || $sent;
+    }
+    return $sent;
+}
+
+function send_weekly_report_mail(array $office, array $all, array $sub, string $pg, array $to, string $hello, bool $officeNotices, string $compHtml, array $cc, ?string $team = null): bool
+{
+    if (!$to) return false;
     prog_set($pg);
     $pp = P();
     $ind = $pg === 'industrial';
     $rows = array_values(array_filter($sub, fn($r) => $r['stats']['started'] && $r['adv']['decision'] !== 'no_continua'
         && $r['stats']['elapsed'] < $r['stats']['program_days'] + 7));
     $td = 'style="padding:8px;border-bottom:1px solid #E6DECB;font-size:13px;vertical-align:top"';
-    $html = '<p>Hola, ' . h(director_name((int)$office['id'])) . '. Soy ' . h($pp['name']) . ', ' . ($ind ? 'el' : 'la')
-        . ' Team Leader de tus asesores en el curso ' . h($pp['course']) . '. Te cuento cómo van en <b>' . h($office['name']) . '</b> esta semana.</p>';
-    if ($pg === office_programs($office)[0]) {
+    $html = '<p>Hola, ' . h($hello) . '. Soy ' . h($pp['name']) . ', ' . ($ind ? 'el' : 'la')
+        . ' Team Leader de tus asesores en el curso ' . h($pp['course']) . '. Te cuento cómo van ' . ($team ? 'en tu equipo <b>' . h($team) . '</b>' : 'en <b>' . h($office['name']) . '</b>') . ' esta semana.</p>';
+    if ($officeNotices && $pg === office_programs($office)[0]) {
         $nt = advisors_without_training($office);
         if ($nt) $html .= '<p style="background:#FBE9DF;padding:10px;border-radius:8px">Tienes <b>' . $nt . '</b> asesores nuevos sin día de capacitación interna.</p>';
     }
-    if (!$ind) {
+    if ($officeNotices && !$ind) {
         $un = office_unscheduled($office, $all);
         prog_set($pg);
         if ($un) $html .= '<p style="background:#FBE9DF;padding:10px;border-radius:8px"><b>' . count($un) . '</b> temas de oficina sin fecha que tus asesores ya necesitan: ' . h(implode(' · ', array_map(fn($n) => $n['activity']['title'], $un))) . '.</p>';
@@ -293,10 +311,11 @@ function send_weekly_report_one(array $office, array $all, array $sub, string $p
         }
         $html .= '</table>';
     }
+    $html .= $compHtml;
     $html .= '<p style="margin-top:16px"><a href="' . h(panel_link($office) . (count(office_programs($office)) > 1 ? '?p=' . $pg : '')) . '" style="color:#C75D3A;font-weight:bold">Abrir el panel de la oficina</a></p><p>'
         . h(T('report_sign')) . '<br>— ' . h($pp['name']) . '</p>';
-    return send_mail(office_recipients((int)$office['id']), $pp['name'] . ' · Reporte semanal · ' . $office['name'],
-        email_wrap('Reporte semanal', $html), admin_recipients(), 'reporte_semanal', (int)$office['id']);
+    return send_mail($to, $pp['name'] . ' · Reporte semanal · ' . ($team ? $team . ' · ' : '') . $office['name'],
+        email_wrap('Reporte semanal', $html), $cc, 'reporte_semanal', (int)$office['id']);
 }
 
 /**

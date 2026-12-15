@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash($ok ? 'Reporte enviado a la dirección de la oficina (con copia para ti).' : 'No se pudo enviar. Revisa que la oficina tenga usuarios y los ajustes de correo.', $ok ? 'ok' : 'err');
     } elseif ($act === 'delete_user') {
         q('DELETE FROM users WHERE id = ? AND office_id = ? AND active = 0 AND role <> "admin"', [(int)post('user_id'), $id]);
+        q('UPDATE advisors SET tl_user_id = NULL WHERE office_id = ? AND tl_user_id = ? AND NOT EXISTS (SELECT 1 FROM users WHERE id = ?)', [$id, (int)post('user_id'), (int)post('user_id')]);
         flash('Usuario borrado.');
     } elseif ($act === 'toggle_user') {
         q('UPDATE users SET active = 1 - active WHERE id = ? AND office_id = ?', [(int)post('user_id'), $id]);

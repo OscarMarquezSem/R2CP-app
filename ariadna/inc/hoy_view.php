@@ -142,7 +142,7 @@ function render_hoy(array $V): void
 
     if (prog() === 'industrial') { logros_industrial($adv); } else {
     $ohL = oh_label($office);
-    echo '<details class="card logros"><summary><b>Mis logros</b> <span class="muted small">' . h($ohL) . ', captación y renta</span></summary><div class="logros-in">'
+    echo '<details class="card logros"><summary><b>Mis logros</b> <span class="muted small">' . h($ohL) . ', captación, renta y venta</span></summary><div class="logros-in">'
         . '<label class="check"><input type="checkbox" name="logros[oh_done]" value="1"' . ((int)$adv['oh_done'] ? ' checked' : '') . '> Ya realicé mi ' . h($ohL) . ', supervisado por mi oficina</label>'
         . '<div class="grid2"><label class="lbl">Fecha<input type="date" name="logros[oh_date]" value="' . h($adv['oh_date'] ?? '') . '"></label>'
         . '<label class="lbl">' . oh_count_label($office) . '<input type="number" min="0" inputmode="numeric" name="logros[oh_attendees]" value="' . (int)$adv['oh_attendees'] . '"></label></div>'
@@ -151,7 +151,9 @@ function render_hoy(array $V): void
         . '<label class="check"><input type="checkbox" name="logros[cap_docs]" value="1"' . ((int)$adv['cap_docs'] ? ' checked' : '') . '> Documentos completos</label>'
         . '<label class="check"><input type="checkbox" name="logros[cap_disp]" value="1"' . ((int)$adv['cap_disp'] ? ' checked' : '') . '> Disponibilidad para mostrarla</label>'
         . '<label class="check"><input type="checkbox" name="logros[renta_closed]" value="1"' . ((int)$adv['renta_closed'] ? ' checked' : '') . '> Cerré una renta</label>'
-        . '<label class="lbl">Fecha de la renta<input type="date" name="logros[renta_date]" value="' . h($adv['renta_date'] ?? '') . '"></label></div></details>';
+        . '<label class="lbl">Fecha de la renta<input type="date" name="logros[renta_date]" value="' . h($adv['renta_date'] ?? '') . '"></label>'
+        . '<label class="check"><input type="checkbox" name="logros[venta_done]" value="1"' . ((int)($adv['venta_done'] ?? 0) ? ' checked' : '') . '> Vendí una propiedad (aunque todavía no se escriture)</label>'
+        . '<label class="lbl">Fecha de la venta<input type="date" name="logros[venta_date]" value="' . h($adv['venta_date'] ?? '') . '"></label>' . '</div></details>';
     }
 
     echo '<div class="savebar"><button class="btn btn-main btn-block btn-xl"' . ($preview ? ' type="button" disabled' : '') . '>'
@@ -295,12 +297,14 @@ function logros_industrial(array $adv): void
         return '<label class="check"><input type="checkbox" name="logros[' . $k . '_done]" value="1"' . ($done ? ' checked' : '') . '> ' . h($label) . '</label>'
             . '<label class="lbl">Fecha<input type="date" name="logros[' . $k . '_date]" value="' . h($adv[$k . '_date'] ?? '') . '"></label>';
     };
-    echo '<details class="card logros"><summary><b>Mis logros</b> <span class="muted small">captación, oferta, inquilino y renta</span></summary><div class="logros-in">'
+    echo '<details class="card logros"><summary><b>Mis logros</b> <span class="muted small">captación, oferta, inquilino, renta y venta</span></summary><div class="logros-in">'
         . $row('ind_cap', 'Capté un inmueble con autorización del propietario (acuerdo de promoción firmado)')
         . $row('ind_oferta', 'Presenté al propietario una oferta formal por escrito')
         . $row('ind_inq', 'Hice una visita con un inquilino calificado')
         . '<label class="check"><input type="checkbox" name="logros[renta_closed]" value="1"' . ((int)$adv['renta_closed'] ? ' checked' : '') . '> Cerré una renta (comercial o industrial)</label>'
         . '<label class="lbl">Fecha de la renta<input type="date" name="logros[renta_date]" value="' . h($adv['renta_date'] ?? '') . '"></label>'
+        . '<label class="check"><input type="checkbox" name="logros[venta_done]" value="1"' . ((int)($adv['venta_done'] ?? 0) ? ' checked' : '') . '> Vendí una propiedad (aunque todavía no se escriture)</label>'
+        . '<label class="lbl">Fecha de la venta<input type="date" name="logros[venta_date]" value="' . h($adv['venta_date'] ?? '') . '"></label>'
         . '<p class="small muted">Una oferta formal va por escrito (renta, plazo y fecha de entrada), la presentaste tú al propietario y lleva nombre y contacto reales del cliente y del propietario.</p></div></details>';
 }
 

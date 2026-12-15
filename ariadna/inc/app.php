@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '1.6.0');
+define('APP_VERSION', '1.7.0');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'install.php') {
@@ -167,9 +167,10 @@ function ensure_schema(): void
     if ($done) return;
     $done = true;
     $v = (int)setting('schema_version');
-    if ($v >= 5) return;
-    if ($v >= 4) { ensure_schema_v5(); return; }
-    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); return; }
+    if ($v >= 6) return;
+    if ($v >= 5) { ensure_schema_v6(); return; }
+    if ($v >= 4) { ensure_schema_v5(); ensure_schema_v6(); return; }
+    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); ensure_schema_v6(); return; }
     if ($v < 2) db()->exec("CREATE TABLE IF NOT EXISTS advisor_events (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         advisor_id INT UNSIGNED NOT NULL,
@@ -202,6 +203,7 @@ function ensure_schema(): void
     set_setting('schema_version', '3');
     ensure_schema_v4();
     ensure_schema_v5();
+    ensure_schema_v6();
 }
 
 /** Versión 4: dos programas (Ariadna · Residencial y Edalo · Comercial e Industrial). */
@@ -235,6 +237,25 @@ function ensure_schema_v5(): void
 {
     if (!all("SHOW COLUMNS FROM `offices` LIKE 'videos_office'")) db()->exec("ALTER TABLE offices ADD COLUMN videos_office VARCHAR(40) NOT NULL DEFAULT ''");
     set_setting('schema_version', '5');
+}
+
+/**
+ * v6: equipos por Team Leader (asesor → su TL, nombre del equipo), actividad opcional de CRM por oficina y logro «Venta».
+ * En las oficinas con un solo TL, sus asesores quedan en su equipo.
+ */
+function ensure_schema_v6(): void
+{
+    $has = fn(string $t, string $c): bool => (bool)all("SHOW COLUMNS FROM `$t` LIKE '$c'");
+    if (!$has('offices', 'crm_enabled')) db()->exec("ALTER TABLE offices ADD COLUMN crm_enabled TINYINT(1) NOT NULL DEFAULT 0");
+    if (!$has('offices', 'crm_name')) db()->exec("ALTER TABLE offices ADD COLUMN crm_name VARCHAR(60) NOT NULL DEFAULT 'CRM'");
+    if (!$has('advisors', 'tl_user_id')) db()->exec("ALTER TABLE advisors ADD COLUMN tl_user_id INT UNSIGNED NULL");
+    if (!$has('advisors', 'venta_done')) db()->exec("ALTER TABLE advisors ADD COLUMN venta_done TINYINT(1) NOT NULL DEFAULT 0");
+    if (!$has('advisors', 'venta_date')) db()->exec("ALTER TABLE advisors ADD COLUMN venta_date DATE NULL");
+    if (!$has('users', 'team_name')) db()->exec("ALTER TABLE users ADD COLUMN team_name VARCHAR(80) NULL");
+    foreach (all("SELECT office_id, MIN(id) AS tl FROM users WHERE role = 'team_leader' AND active = 1 GROUP BY office_id HAVING COUNT(*) = 1") as $r) {
+        q('UPDATE advisors SET tl_user_id = ? WHERE office_id = ? AND tl_user_id IS NULL', [$r['tl'], $r['office_id']]);
+    }
+    set_setting('schema_version', '6');
 }
 
 /** ¿En esta oficina los videos de este programa se ven solo en la oficina? */
@@ -532,6 +553,8 @@ function office_advisor(array $office, int $id): array
 {
     $a = one('SELECT * FROM advisors WHERE id = ? AND office_id = ?', [$id, $office['id']]);
     if (!$a) { http_response_code(404); exit('Asesor no encontrado.'); }
+    $u = current_user();
+    if ($u && !user_sees_advisor($u, $a)) { http_response_code(403); exit('Este asesor no es de tu equipo.'); }
     return $a;
 }
 

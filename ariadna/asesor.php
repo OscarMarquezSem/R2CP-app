@@ -37,6 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         q('UPDATE advisors SET name = ?, phone = ?, email = ?, start_date = ?, workdays_override = ? WHERE id = ?',
             [$name, $phone, $email ?: null, $start, $override, $adv['id']]);
+        if ($canDecide && isset($_POST['tl_user_id'])) {   // su Team Leader: lo eligen el director o el gerente
+            $tlNew = (int)post('tl_user_id');
+            $okTl = $tlNew === 0 || in_array($tlNew, array_map('intval', array_column(office_tls($office), 'id')), true);
+            if ($okTl) q('UPDATE advisors SET tl_user_id = ? WHERE id = ?', [$tlNew ?: null, $adv['id']]);
+        }
         if ($tmode === 'manual' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tdate)) {
             q('UPDATE advisors SET training_date = ?, training_manual = 1 WHERE id = ?', [$tdate, $adv['id']]);
         } else {
@@ -182,6 +187,7 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
       <li>Oferta formal por escrito: <?= $dt('ind_oferta') ?></li>
       <li>Inquilino calificado con visita: <?= $dt('ind_inq') ?></li>
       <li>Renta cerrada: <?= (int)$adv['renta_closed'] ? 'Sí, ' . h(fecha_corta($adv['renta_date'])) : 'Aún no' ?></li>
+      <li>Venta: <?= (int)($adv['venta_done'] ?? 0) ? 'Sí, ' . h(fecha_corta($adv['venta_date'])) : 'Aún no' ?></li>
     </ul>
     <?php if (!empty($s['filtro']) && $s['filtro']['evaluated']): $f = $s['filtro']; ?>
     <h3>Filtro de la Semana 2</h3>
@@ -193,6 +199,7 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
       <li><?= h(oh_label($office)) ?>: <?= (int)$adv['oh_done'] ? 'Sí, ' . h(fecha_corta($adv['oh_date'])) . ' · ' . (int)$adv['oh_attendees'] . ' ' . OH_MODES[oh_mode($office)]['plural'] : 'Aún no' ?></li>
       <li>Calidad de la captación: precio <?= (int)$adv['cap_precio'] ? '✅' : '⬜' ?> · documentos <?= (int)$adv['cap_docs'] ? '✅' : '⬜' ?> · disponibilidad <?= (int)$adv['cap_disp'] ? '✅' : '⬜' ?></li>
       <li>Renta cerrada: <?= (int)$adv['renta_closed'] ? 'Sí ' . h(fecha_corta($adv['renta_date'])) : 'Aún no' ?></li>
+      <li>Venta: <?= (int)($adv['venta_done'] ?? 0) ? 'Sí ' . h(fecha_corta($adv['venta_date'])) : 'Aún no' ?></li>
     </ul>
     <?php endif; ?>
   </div>
@@ -296,6 +303,9 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
       <label>Celular<input type="tel" name="phone" required value="<?= h($adv['phone']) ?>"></label>
       <label>Correo<input type="email" name="email" value="<?= h($adv['email'] ?? '') ?>"></label>
       <label>Fecha de inicio<input type="date" name="start_date" required value="<?= h($adv['start_date']) ?>"></label>
+      <?php $tlsA = office_tls($office); if ($canDecide && $tlsA): ?>
+      <label>Team Leader (su equipo)<select name="tl_user_id"><option value="0">Sin equipo</option><?php foreach ($tlsA as $t): ?><option value="<?= (int)$t['id'] ?>" <?= (int)($adv['tl_user_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= h($t['name'] . ' · ' . team_label($t)) ?></option><?php endforeach; ?></select></label>
+      <?php endif; ?>
     </div>
     <label class="check"><input type="checkbox" name="custom_days" value="1" <?= $adv['workdays_override'] ? 'checked' : '' ?>> Este asesor tiene días hábiles distintos a los de la oficina (<?= h(workdays_label($wdOffice)) ?>)</label>
     <div class="days-pick">

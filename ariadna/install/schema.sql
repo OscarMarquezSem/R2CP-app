@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS offices (
   last_report_date DATE NULL,
   programs VARCHAR(40) NOT NULL DEFAULT 'residencial',
   videos_office VARCHAR(40) NOT NULL DEFAULT '',
+  crm_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  crm_name VARCHAR(60) NOT NULL DEFAULT 'CRM',
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -57,6 +59,7 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('admin','director','gerente','team_leader') NOT NULL,
   active TINYINT(1) NOT NULL DEFAULT 1,
   last_login_at DATETIME NULL,
+  team_name VARCHAR(80) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_email (email),
   CONSTRAINT fk_users_office FOREIGN KEY (office_id) REFERENCES offices(id) ON DELETE CASCADE
@@ -92,6 +95,9 @@ CREATE TABLE IF NOT EXISTS advisors (
   renta_closed TINYINT(1) NOT NULL DEFAULT 0,
   renta_date DATE NULL,
   program VARCHAR(20) NOT NULL DEFAULT 'residencial',
+  tl_user_id INT UNSIGNED NULL,
+  venta_done TINYINT(1) NOT NULL DEFAULT 0,
+  venta_date DATE NULL,
   ind_cap_done TINYINT(1) NOT NULL DEFAULT 0,
   ind_cap_date DATE NULL,
   ind_oferta_done TINYINT(1) NOT NULL DEFAULT 0,
