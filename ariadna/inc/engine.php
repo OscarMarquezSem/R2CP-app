@@ -231,7 +231,8 @@ function time_label(?string $t): string
 function build_schedule(array $adv, array $office): array
 {
     prog_set(advisor_program($adv));
-    $GLOBALS['__r2cp_office'] = $office;   // para los números que cada oficina puede ajustar
+    $GLOBALS['__r2cp_office'] = $office;   // para los números que cada oficina (o cada asesor) puede ajustar
+    $GLOBALS['__r2cp_adv'] = !empty($adv['id']) ? $adv : null;
     $wd = advisor_workdays($adv, $office);
     $training = $adv['training_date'] ?: null;
     $start = $adv['start_date'];

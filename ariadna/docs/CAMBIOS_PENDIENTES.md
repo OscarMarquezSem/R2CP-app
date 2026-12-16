@@ -208,12 +208,12 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 ## Actualización 20 (`ariadna_actualizacion_20.zip`) · incluye la 19
 
 **Qué trae:**
-1. **Contactos diarios por oficina (Ariadna):** en Configuración → Contactos diarios, el director o el gerente ajustan las llamadas de arranque y el mínimo de contactos al día (mínimo 5; vacío = el del programa). Lo ven los asesores, la meta del día y el aviso de metas bajas.
-2. **Todo lo de la 19:** el panel ya no tiene los textos para WhatsApp.
-3. **Playbook de Ariadna:** paso nuevo en «Antes de arrancar» y pregunta «¿Podemos pedir más o menos contactos al día?».
-4. **Base de datos v7:** se actualiza sola al abrir la app.
+1. **Contactos diarios (Ariadna):** el programa pide 20 llamadas de arranque y un mínimo de 20 contactos al día. La oficina puede **subirlos** en Configuración → Contactos diarios, nunca bajarlos.
+2. **Meta ajustada por asesor:** en el detalle del asesor, el director o el gerente ajustan su meta según su Mi Mapa (de 5 a 19), con motivo. Reemplaza sus llamadas de arranque y su mínimo diario. Queda a la vista («Meta ajustada: 5 · autorizada por…») en el panel, en el detalle, en el reporte del viernes y en sus Movimientos. La recomendación de 20 diarios solo la ve la oficina.
+3. **Todo lo de la 19:** el panel ya no tiene los textos para WhatsApp.
+4. **Playbook de Ariadna** actualizado. **Base de datos v7:** se actualiza sola. Versión 1.8.0.
 
-**Archivos (7):** sueltos en la carpeta de Ariadna: `oficina.php`, `config_oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`.
+**Archivos (10):** sueltos en la carpeta de Ariadna: `oficina.php`, `config_oficina.php`, `asesor.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
 
 ## Próxima actualización (se junta con lo que salga de la prueba)
 

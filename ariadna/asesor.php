@@ -67,6 +67,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             advisor_event((int)$adv['id'], $u, (int)$adv['active'] ? 'baja' : 'reactivacion', $note);
             flash((int)$adv['active'] ? 'Asesor dado de baja. Su enlace deja de funcionar.' : 'Asesor reactivado.');
         }
+    } elseif ($act === 'goal_override' && $canDecide && advisor_program($adv) === 'residencial') {
+        $roleName = ROLE_LABELS[$u['role']] ?? $u['role'];
+        if (empty($_POST['override_on'])) {
+            q('UPDATE advisors SET goal_override = NULL, goal_override_note = NULL, goal_override_by = NULL, goal_override_at = NULL WHERE id = ?', [$adv['id']]);
+            if (!empty($adv['goal_override'])) advisor_event((int)$adv['id'], $u, 'meta_programa', 'Vuelve a la meta del programa');
+            flash(first_name($adv['name']) . ' vuelve a la meta del programa.');
+        } else {
+            $max = office_base_num('goal_min_contactos_dia', $office) - 1;
+            $n = (int)post('override_num');
+            $note = mb_substr(trim(post('override_note')), 0, 255);
+            if ($n < ADVISOR_CONTACTS_MIN || $n > $max) flash('La meta ajustada va de ' . ADVISOR_CONTACTS_MIN . ' a ' . $max . ' contactos al día.', 'err');
+            elseif ($note === '') flash('Escribe el motivo del ajuste (por ejemplo, qué marca su Mi Mapa).', 'err');
+            else {
+                q('UPDATE advisors SET goal_override = ?, goal_override_note = ?, goal_override_by = ?, goal_override_at = NOW() WHERE id = ?',
+                    [$n, $note, $u['name'] . ' (' . $roleName . ')', $adv['id']]);
+                advisor_event((int)$adv['id'], $u, 'meta_ajustada', $n . ' contactos al día. ' . $note);
+                flash('Meta ajustada: ' . first_name($adv['name']) . ' hará ' . $n . ' contactos al día, autorizada por ' . $u['name'] . '.');
+            }
+        }
+        redirect($self . '#meta');
     } elseif ($act === 'restart' && $canDecide) {
         $start = post('restart_date');
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) {
@@ -116,6 +136,7 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
     <span class="eyebrow"><?= !$s['started'] ? 'Inicia el ' . h(fecha_larga($adv['start_date'])) : ($s['finished'] ? 'Terminó el programa' : 'Semana ' . (int)$s['week'] . ' · ' . h($s['ctx'] ? ctx_label($s['ctx']) : '')) ?></span>
     <h1><?= h($adv['name']) ?> <?= status_badge($st['color'], $st['reason']) ?></h1>
     <p class="muted"><?= h($st['reason']) ?><?= !(int)$adv['active'] ? ' · <b>Dado de baja</b>' : '' ?></p>
+    <?php if (goal_override_label($adv)): ?><p class="small"><span class="goal-chip"><?= h(goal_override_label($adv, true)) ?></span></p><?php endif; ?>
   </div>
   <div class="actions">
     <a class="btn btn-wa" href="<?= h(wa_link($adv, $office)) ?>" target="_blank" rel="noopener">Enviar enlace por WhatsApp</a>
@@ -293,6 +314,30 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
 </div>
 <?php endif; ?>
 
+<?php if (advisor_program($adv) === 'residencial'): $baseMin = office_base_num('goal_min_contactos_dia', $office); $on = !empty($adv['goal_override']); ?>
+<div class="card" id="meta">
+  <h2>Meta de contactos diarios</h2>
+  <?php if ($on): ?>
+    <p><span class="goal-chip"><?= h(goal_override_label($adv, true)) ?></span></p>
+    <p class="small muted">Motivo: <?= h($adv['goal_override_note'] ?? '') ?></p>
+  <?php else: ?>
+    <p>Hace la meta de su oficina: <b><?= office_base_num('arranque_llamadas', $office) ?></b> llamadas de arranque y un mínimo de <b><?= $baseMin ?></b> contactos al día.</p>
+  <?php endif; ?>
+  <?php if ($canDecide): ?>
+  <div class="box" style="margin:8px 0 12px"><b><?= h(CONTACTS_RECOMMENDATION) ?></b> Ajusta la meta solo a un asesor con experiencia que ya usó su lista de contactos, según lo que marca su Mi Mapa.</div>
+  <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="goal_override"><input type="hidden" name="id" value="<?= (int)$adv['id'] ?>">
+    <?php if (is_admin($u)): ?><input type="hidden" name="office" value="<?= (int)$office['id'] ?>"><?php endif; ?>
+    <label class="check"><input type="checkbox" name="override_on" value="1" <?= $on ? 'checked' : '' ?>> Ajustar su meta según su Mi Mapa</label>
+    <div class="grid2">
+      <label>Contactos al día (de <?= ADVISOR_CONTACTS_MIN ?> a <?= $baseMin - 1 ?>)<input type="number" name="override_num" min="<?= ADVISOR_CONTACTS_MIN ?>" max="<?= $baseMin - 1 ?>" inputmode="numeric" value="<?= h((string)($adv['goal_override'] ?? '')) ?>"></label>
+      <label>Motivo<input name="override_note" maxlength="255" value="<?= h($adv['goal_override_note'] ?? '') ?>" placeholder="Ej. Asesor con experiencia, ya usó su lista. Su Mi Mapa marca 2."></label>
+    </div>
+    <p class="small muted">Reemplaza sus llamadas de arranque y su mínimo diario. Queda a la vista en el panel y en el reporte, con quién lo autorizó. Para regresarlo a la meta del programa, quita la marca y guarda.</p>
+    <button class="btn btn-sm">Guardar meta</button>
+  </form>
+  <?php else: ?><p class="small muted">La meta la ajustan el director o el gerente.</p><?php endif; ?>
+</div>
+<?php endif; ?>
 <div class="card">
   <h2>Datos del asesor</h2>
   <form method="post" class="form">
@@ -369,7 +414,7 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
 <?php
 ensure_schema();
 $events = all('SELECT * FROM advisor_events WHERE advisor_id = ? ORDER BY created_at DESC, id DESC', [$adv['id']]);
-$evLabels = ['baja' => 'Dio de baja', 'reactivacion' => 'Reactivó', 'reinicio' => 'Reinició su curso', 'decision_continua' => 'Punto de control: sí continúa',
+$evLabels = ['baja' => 'Dio de baja', 'reactivacion' => 'Reactivó', 'reinicio' => 'Reinició su curso', 'meta_ajustada' => 'Ajustó su meta de contactos', 'meta_programa' => 'Lo regresó a la meta del programa', 'decision_continua' => 'Punto de control: sí continúa',
     'decision_no_continua' => 'Punto de control: no continúa', 'decision_pendiente' => 'Punto de control: pendiente de decidir'];
 ?>
 <h2 class="sec">Movimientos</h2>

@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '1.7.0');
+define('APP_VERSION', '1.8.0');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'install.php') {
@@ -260,28 +260,56 @@ function ensure_schema_v6(): void
     set_setting('schema_version', '6');
 }
 
-/** v7: cada oficina puede ajustar las llamadas de arranque y el mínimo de contactos al día de Ariadna (vacío = el del programa). */
+/**
+ * v7: contactos diarios de Ariadna. La oficina puede SUBIR las llamadas de arranque y el mínimo diario (nunca bajarlos del programa).
+ * A un asesor en particular, el director o el gerente le pueden ajustar su meta según su Mi Mapa (desde 5), con motivo y quién la autorizó.
+ */
 function ensure_schema_v7(): void
 {
-    $has = fn(string $c): bool => (bool)all("SHOW COLUMNS FROM `offices` LIKE '$c'");
-    if (!$has('arranque_llamadas')) db()->exec("ALTER TABLE offices ADD COLUMN arranque_llamadas INT NULL");
-    if (!$has('min_contactos')) db()->exec("ALTER TABLE offices ADD COLUMN min_contactos INT NULL");
+    $has = fn(string $t, string $c): bool => (bool)all("SHOW COLUMNS FROM `$t` LIKE '$c'");
+    if (!$has('offices', 'arranque_llamadas')) db()->exec("ALTER TABLE offices ADD COLUMN arranque_llamadas INT NULL");
+    if (!$has('offices', 'min_contactos')) db()->exec("ALTER TABLE offices ADD COLUMN min_contactos INT NULL");
+    foreach (['goal_override' => 'INT NULL', 'goal_override_note' => 'VARCHAR(255) NULL', 'goal_override_by' => 'VARCHAR(200) NULL', 'goal_override_at' => 'DATETIME NULL'] as $c => $def) {
+        if (!$has('advisors', $c)) db()->exec("ALTER TABLE advisors ADD COLUMN $c $def");
+    }
     set_setting('schema_version', '7');
 }
 
-const OFFICE_CONTACTS_MIN = 5;   // lo menos que una oficina puede pedir al día
+const ADVISOR_CONTACTS_MIN = 5;   // lo menos que se le puede ajustar a un asesor
 
 /**
- * Número de contactos que aplica a la oficina con la que se está trabajando: el que puso la oficina o el del programa.
- * $key: 'arranque_llamadas' o 'goal_min_contactos_dia'.
+ * Contactos que aplican: la meta ajustada del asesor (si tiene), si no la de su oficina (que solo puede ser mayor que la del programa),
+ * si no la del programa. $key: 'arranque_llamadas' o 'goal_min_contactos_dia'.
  */
-function office_num(string $key, ?array $office = null): int
+function office_num(string $key, ?array $office = null, ?array $adv = null): int
 {
     $office = $office ?? ($GLOBALS['__r2cp_office'] ?? null);
+    $adv = $adv ?? ($GLOBALS['__r2cp_adv'] ?? null);
+    $base = (int)setting($key);
+    if ($adv && !empty($adv['goal_override']) && advisor_program($adv) === 'residencial' && ($office === null || (int)$adv['office_id'] === (int)$office['id'])) {
+        return max(ADVISOR_CONTACTS_MIN, (int)$adv['goal_override']);
+    }
     $col = ['arranque_llamadas' => 'arranque_llamadas', 'goal_min_contactos_dia' => 'min_contactos'][$key] ?? null;
-    if ($office && $col && isset($office[$col]) && $office[$col] !== null && $office[$col] !== '') return max(OFFICE_CONTACTS_MIN, (int)$office[$col]);
-    return (int)setting($key);
+    if ($office && $col && isset($office[$col]) && $office[$col] !== null && $office[$col] !== '') return max($base, (int)$office[$col]);
+    return $base;
 }
+
+/** Lo que la oficina pide (sin ajustes de asesor). */
+function office_base_num(string $key, array $office): int
+{
+    $base = (int)setting($key);
+    $col = ['arranque_llamadas' => 'arranque_llamadas', 'goal_min_contactos_dia' => 'min_contactos'][$key] ?? null;
+    return ($col && isset($office[$col]) && $office[$col] !== null && $office[$col] !== '') ? max($base, (int)$office[$col]) : $base;
+}
+
+/** Etiqueta «Meta ajustada: 5 · autorizada por Laura Méndez (Director)» para la oficina. */
+function goal_override_label(array $adv, bool $long = false): string
+{
+    if (empty($adv['goal_override']) || advisor_program($adv) !== 'residencial') return '';
+    return 'Meta ajustada: ' . (int)$adv['goal_override'] . ' contactos al día' . ($long && !empty($adv['goal_override_by']) ? ' · autorizada por ' . $adv['goal_override_by'] . (!empty($adv['goal_override_at']) ? ' el ' . fecha_corta(substr((string)$adv['goal_override_at'], 0, 10)) : '') : '');
+}
+
+const CONTACTS_RECOMMENDATION = 'Recomendamos un mínimo de 20 contactos diarios para tener resultados. Con menos, no vas a ver el crecimiento esperado.';
 
 /** ¿En esta oficina los videos de este programa se ven solo en la oficina? */
 function videos_office_only(array $office, ?string $prog = null): bool

@@ -32,12 +32,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Fecha agregada.');
         }
     } elseif ($act === 'contactos' && in_array($u['role'], ['admin', 'director', 'gerente'], true)) {
-        $val = function (string $k): ?int {
-            $v = trim((string)post($k));
-            return $v === '' ? null : max(OFFICE_CONTACTS_MIN, min(200, (int)$v));
+        // La oficina solo puede SUBIR los números del programa; menos o igual = el del programa.
+        $val = function (string $field, string $key): ?int {
+            $v = trim((string)post($field));
+            if ($v === '') return null;
+            $n = min(200, (int)$v);
+            return $n > (int)setting($key) ? $n : null;
         };
-        q('UPDATE offices SET arranque_llamadas = ?, min_contactos = ? WHERE id = ?', [$val('arranque_llamadas'), $val('min_contactos'), $office['id']]);
-        flash('Contactos diarios guardados. Tus asesores lo ven desde su siguiente día.');
+        $a = $val('arranque_llamadas', 'arranque_llamadas'); $m = $val('min_contactos', 'goal_min_contactos_dia');
+        q('UPDATE offices SET arranque_llamadas = ?, min_contactos = ? WHERE id = ?', [$a, $m, $office['id']]);
+        $low = (trim((string)post('arranque_llamadas')) !== '' && $a === null && (int)post('arranque_llamadas') < (int)setting('arranque_llamadas'))
+            || (trim((string)post('min_contactos')) !== '' && $m === null && (int)post('min_contactos') < (int)setting('goal_min_contactos_dia'));
+        flash($low ? 'Guardado. Los números no se pueden bajar del programa (' . (int)setting('goal_min_contactos_dia') . '): se quedó el del programa. Para un asesor con experiencia que ya usó su lista, ajusta su meta en su detalle.'
+            : 'Contactos diarios guardados. Tus asesores lo ven desde su siguiente día.', $low ? 'err' : 'ok');
         redirect($self . '#contactos');
     } elseif ($act === 'team_name') {
         $t = one("SELECT * FROM users WHERE id = ? AND office_id = ? AND role = 'team_leader'", [(int)post('user_id'), $office['id']]);
@@ -171,15 +178,16 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
   $defA = (int)setting('arranque_llamadas'); $defM = (int)setting('goal_min_contactos_dia'); ?>
 <div class="card" id="contactos">
   <h2>Contactos diarios · Ariadna</h2>
-  <p class="small muted">Lo que les pides cada día a tus asesores de Ariadna. Si lo dejas vacío, se usa el del programa. Lo mínimo que puedes poner es <?= OFFICE_CONTACTS_MIN ?>: con menos no se generan resultados.</p>
+  <p class="small muted">Lo que les pides cada día a tus asesores de Ariadna. El programa pide <b><?= $defA ?></b> llamadas de arranque y un mínimo de <b><?= $defM ?></b> contactos al día. Tu oficina puede pedir <b>más</b>, pero no menos. Si lo dejas vacío, se usa el del programa.</p>
+  <div class="box" style="margin:0 0 12px"><?= h(CONTACTS_RECOMMENDATION) ?> Para un asesor con experiencia que ya usó su lista de contactos, el director o el gerente pueden ajustar <b>su</b> meta, según su Mi Mapa, en su detalle.</div>
   <form method="post" class="form"><?= csrf_field() . $hidden ?><input type="hidden" name="action" value="contactos">
     <div class="grid2">
       <label>Llamadas de arranque (sus primeros <?= (int)setting('arranque_dias') ?> días hábiles)
-        <input type="number" name="arranque_llamadas" min="<?= OFFICE_CONTACTS_MIN ?>" max="200" inputmode="numeric" value="<?= h((string)($office['arranque_llamadas'] ?? '')) ?>" placeholder="<?= $defA ?> (el del programa)"<?= $canNum ? '' : ' disabled' ?>></label>
+        <input type="number" name="arranque_llamadas" min="<?= $defA ?>" max="200" inputmode="numeric" value="<?= h((string)($office['arranque_llamadas'] ?? '')) ?>" placeholder="<?= $defA ?> (el del programa)"<?= $canNum ? '' : ' disabled' ?>></label>
       <label>Mínimo de contactos al día (después del arranque)
-        <input type="number" name="min_contactos" min="<?= OFFICE_CONTACTS_MIN ?>" max="200" inputmode="numeric" value="<?= h((string)($office['min_contactos'] ?? '')) ?>" placeholder="<?= $defM ?> (el del programa)"<?= $canNum ? '' : ' disabled' ?>></label>
+        <input type="number" name="min_contactos" min="<?= $defM ?>" max="200" inputmode="numeric" value="<?= h((string)($office['min_contactos'] ?? '')) ?>" placeholder="<?= $defM ?> (el del programa)"<?= $canNum ? '' : ' disabled' ?>></label>
     </div>
-    <p class="small muted">Hoy aplica: <b><?= office_num('arranque_llamadas', $office) ?></b> llamadas de arranque y un mínimo de <b><?= office_num('goal_min_contactos_dia', $office) ?></b> contactos al día. Si un asesor se pone una meta por debajo del mínimo, te aviso.</p>
+    <p class="small muted">Hoy aplica: <b><?= office_base_num('arranque_llamadas', $office) ?></b> llamadas de arranque y un mínimo de <b><?= office_base_num('goal_min_contactos_dia', $office) ?></b> contactos al día. Si un asesor se pone una meta por debajo del mínimo, te aviso.</p>
     <?php if ($canNum): ?><button class="btn btn-main">Guardar</button><?php else: ?><p class="small muted">Lo cambian el director o el gerente.</p><?php endif; ?>
   </form>
 </div>

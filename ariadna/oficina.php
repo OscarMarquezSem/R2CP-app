@@ -160,6 +160,7 @@ if ($tlToday): ?>
   <?php foreach ($rows as $r): $a = $r['adv']; $s = $r['stats']; $st = $s['status']; ?>
     <tr>
       <td class="first"><a href="asesor.php?id=<?= (int)$a['id'] . $amp ?>"><b><?= h($a['name']) ?></b></a>
+        <?php if (goal_override_label($a)): ?><span class="goal-chip" style="display:inline-block;margin-top:4px" title="<?= h(goal_override_label($a, true)) ?>">Meta ajustada: <?= (int)$a['goal_override'] ?></span><?php endif; ?>
         <?php if (!$isTL && count($tlsOffice) > 1): $tlOf = array_values(array_filter($tlsOffice, fn($t) => (int)$t['id'] === (int)($a['tl_user_id'] ?? 0)))[0] ?? null; ?><span class="small muted" style="display:block"><?= h($tlOf ? team_label($tlOf) : 'Sin equipo') ?></span><?php endif; ?>
         <?php if ($st['action']): ?><span class="action-hint"><?= h($st['action']) ?></span><?php endif; ?>
         <?php if ($a['decision'] === 'no_continua'): ?><span class="action-hint">No continúa en el programa</span><?php endif; ?></td>

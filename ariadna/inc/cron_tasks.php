@@ -304,7 +304,7 @@ function send_weekly_report_mail(array $office, array $all, array $sub, string $
             $a = $r['adv']; $s = $r['stats'];
             prog_set($pg);
             $wk = $s['finished'] ? 'Terminó' : (int)$s['week'] . (!empty($s['filtro']['repeating']) ? ' (repite)' : '');
-            $html .= '<tr><td ' . $td . '><b>' . h($a['name']) . '</b></td><td ' . $td . '>' . email_dot($s['status']['color']) . '</td>'
+            $html .= '<tr><td ' . $td . '><b>' . h($a['name']) . '</b>' . (goal_override_label($a) ? '<br><span style="font-size:12px;color:#7A5A00">' . h(goal_override_label($a, true)) . '</span>' : '') . '</td><td ' . $td . '>' . email_dot($s['status']['color']) . '</td>'
                 . '<td ' . $td . ' align="center">' . h((string)$wk) . '</td>'
                 . '<td ' . $td . ' align="center">' . $s['done'] . ' de ' . $s['assigned'] . ' (' . $s['pct'] . '%)</td>'
                 . '<td ' . $td . '>' . h(results_line($s['totals'])) . '</td><td ' . $td . '>' . h($s['status']['action'] ?: '—') . '</td></tr>';
