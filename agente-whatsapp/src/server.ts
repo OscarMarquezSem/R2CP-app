@@ -75,6 +75,7 @@ async function procesar(telefono: string, p: Pendiente): Promise<void> {
   const c = obtenerConversacion(telefono) ?? nuevaConversacion(telefono);
   if (p.nombrePerfil) c.nombrePerfil = p.nombrePerfil;
   if (p.bsuid) c.bsuid = p.bsuid;
+  if (p.anuncioId) c.anuncioId ??= p.anuncioId;
   const texto = p.textos.join("\n");
   if (!c.oficinaId) {
     c.oficinaId = detectarOficina({ anuncioId: p.anuncioId, texto })?.id;

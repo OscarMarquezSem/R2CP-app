@@ -17,6 +17,8 @@ export interface Conversacion {
   nombrePerfil?: string; // nombre que trae su perfil de WhatsApp
   nombre?: string; // nombre que dio en la conversación o en el formulario
   oficinaId?: string;
+  anuncioId?: string; // anuncio de clic a WhatsApp del que llegó (si Meta lo manda)
+  hojaEnviada?: string; // cuándo se escribió en la hoja de la oficina (ISO)
   estado: Estado;
   respuestas: Record<string, string>;
   motivoResultado?: string;

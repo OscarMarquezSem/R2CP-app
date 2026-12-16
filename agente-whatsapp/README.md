@@ -143,3 +143,14 @@ Con la `CLAVE_PANEL` puedes revisar y conectar el número sin usar comandos:
 ## Reporte de candidatos
 
 `https://TU-URL/panel/candidatos.csv?clave=TU_CLAVE_PANEL` descarga un CSV con fecha, oficina, nombre, teléfono, estado (calificado, no calificado, cita solicitada), respuestas y la cita pedida. Se abre en Excel o Google Sheets.
+
+## Hoja de Google Sheets de la oficina (opcional)
+
+Susy puede escribir en la hoja de la oficina a cada candidato que califica (al apartar su entrevista) o que queda para revisión.
+
+1. En la hoja: **Extensiones → Apps Script**, pega `docs/hoja-apps-script.gs`, guarda.
+2. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *yo*. Acceso: *cualquier usuario*. Autoriza.
+3. Copia la URL y ponla en Railway como variable (por ejemplo `HOJA_IAD`). Es secreta.
+4. En la oficina: `"hoja": { "variable": "HOJA_IAD", "campana": "WhatsApp – Susy" }`.
+
+Escribe en la pestaña `Entradas Meta` con encabezados estilo Meta (`created_time`, `full_name`, `whatsapp`, `nivel_de_estudios`, `campaign_name`) más `resultado_susy`, `respuestas_susy` y `notas_susy`.

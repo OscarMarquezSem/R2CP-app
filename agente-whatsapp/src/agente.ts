@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { buscarOficina, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
 import { esBsuid, todasLasConversaciones, type Conversacion } from "./store.js";
 import { formatearMensaje } from "./formato.js";
+import { enviarAHoja } from "./hoja.js";
 import { horariosDisponibles, inicioAEpoch, textoFecha, textoHora } from "./agenda.js";
 import { enviarImagen, enviarPlantilla, enviarTexto } from "./whatsapp.js";
 
@@ -366,6 +367,7 @@ async function ejecutarHerramienta(
           "Candidato para revisar",
           `${c.motivoResultado}. Respuestas: ${oficina ? resumenRespuestas(c, oficina) : ""}. Si te interesa, escríbele para invitarlo a la entrevista`,
         );
+        await enviarAHoja(c);
         return `${aviso} No le propongas horario. Dile con calidez que vas a compartir su información con ${quien} para que la revise y que le escribe por aquí. Puedes seguir resolviendo sus dudas.`;
       }
       c.estado = resultado === "calificado" ? "calificado" : "no_calificado";
@@ -435,6 +437,7 @@ async function ejecutarHerramienta(
           ? ". Para confirmarla, escríbele y agrégala a tu Google Calendar: así el asistente le manda el recordatorio"
           : "");
       const tipo = cambio ? "Candidato cambió su entrevista" : "Nueva entrevista por confirmar";
+      await enviarAHoja(c);
       return avisarOficina(c, tipo, detalle);
     }
     case "enviar_ubicacion": {

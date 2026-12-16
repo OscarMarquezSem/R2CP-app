@@ -84,6 +84,9 @@ export interface Oficina {
   // Argumentos que el agente solo usa si el candidato pregunta por el tema.
   soloSiPregunta?: string[];
   notasInternas?: string; // instrucciones extra para el agente
+  // Hoja de Google Sheets de la oficina: la URL del Apps Script va en la variable de entorno
+  // indicada (es secreta). Se escriben los candidatos calificados o para revisión.
+  hoja?: { variable: string; campana?: string };
 }
 
 let cache: { cargado: number; oficinas: Oficina[] } | null = null;

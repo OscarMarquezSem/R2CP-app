@@ -257,7 +257,11 @@
         }
       },
       "notasInternas": "Avatar: emprendedores y vendedores de otros sectores, de 30 a 55 años (la edad es solo para segmentar los anuncios: nunca preguntes la edad ni descartes a nadie por ella). Segmento residencial. No acepta asesores con experiencia: si tiene experiencia real, agradécele con calidez y explícale que esta oportunidad es para quien empieza desde cero. Perfil que la oficina NO quiere: personas sin valores, ventajosas o flojas; si en la plática notas señales de eso (busca dinero fácil, poco compromiso, quiere atajos), no lo descartes tú: anótalo en las notas de la entrevista para que la oficina lo valore.",
-      "compromisosDeTiempo": "Las juntas son por videoconferencia. Se busca tiempo completo."
+      "compromisosDeTiempo": "Las juntas son por videoconferencia. Se busca tiempo completo.",
+      "hoja": {
+        "variable": "HOJA_IAD",
+        "campana": "WhatsApp – Susy"
+      }
     }
   ]
 }
