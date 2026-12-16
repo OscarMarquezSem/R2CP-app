@@ -27,6 +27,9 @@ export interface Camino {
   enfoque: string; // qué se le vende a este perfil
   argumentos: string[]; // de dónde el agente toma uno o dos por mensaje
   dialogo?: string; // ejemplo aprobado por la oficina
+  // Mensajes reales de la oficina para este perfil: con qué abre y cómo invita a la entrevista.
+  apertura?: string;
+  invitacion?: string;
 }
 
 export interface Oficina {
