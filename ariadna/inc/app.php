@@ -167,10 +167,11 @@ function ensure_schema(): void
     if ($done) return;
     $done = true;
     $v = (int)setting('schema_version');
-    if ($v >= 6) return;
-    if ($v >= 5) { ensure_schema_v6(); return; }
-    if ($v >= 4) { ensure_schema_v5(); ensure_schema_v6(); return; }
-    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); ensure_schema_v6(); return; }
+    if ($v >= 7) return;
+    if ($v >= 6) { ensure_schema_v7(); return; }
+    if ($v >= 5) { ensure_schema_v6(); ensure_schema_v7(); return; }
+    if ($v >= 4) { ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); return; }
+    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); return; }
     if ($v < 2) db()->exec("CREATE TABLE IF NOT EXISTS advisor_events (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         advisor_id INT UNSIGNED NOT NULL,
@@ -204,6 +205,7 @@ function ensure_schema(): void
     ensure_schema_v4();
     ensure_schema_v5();
     ensure_schema_v6();
+    ensure_schema_v7();
 }
 
 /** Versión 4: dos programas (Ariadna · Residencial y Edalo · Comercial e Industrial). */
@@ -256,6 +258,29 @@ function ensure_schema_v6(): void
         q('UPDATE advisors SET tl_user_id = ? WHERE office_id = ? AND tl_user_id IS NULL', [$r['tl'], $r['office_id']]);
     }
     set_setting('schema_version', '6');
+}
+
+/** v7: cada oficina puede ajustar las llamadas de arranque y el mínimo de contactos al día de Ariadna (vacío = el del programa). */
+function ensure_schema_v7(): void
+{
+    $has = fn(string $c): bool => (bool)all("SHOW COLUMNS FROM `offices` LIKE '$c'");
+    if (!$has('arranque_llamadas')) db()->exec("ALTER TABLE offices ADD COLUMN arranque_llamadas INT NULL");
+    if (!$has('min_contactos')) db()->exec("ALTER TABLE offices ADD COLUMN min_contactos INT NULL");
+    set_setting('schema_version', '7');
+}
+
+const OFFICE_CONTACTS_MIN = 5;   // lo menos que una oficina puede pedir al día
+
+/**
+ * Número de contactos que aplica a la oficina con la que se está trabajando: el que puso la oficina o el del programa.
+ * $key: 'arranque_llamadas' o 'goal_min_contactos_dia'.
+ */
+function office_num(string $key, ?array $office = null): int
+{
+    $office = $office ?? ($GLOBALS['__r2cp_office'] ?? null);
+    $col = ['arranque_llamadas' => 'arranque_llamadas', 'goal_min_contactos_dia' => 'min_contactos'][$key] ?? null;
+    if ($office && $col && isset($office[$col]) && $office[$col] !== null && $office[$col] !== '') return max(OFFICE_CONTACTS_MIN, (int)$office[$col]);
+    return (int)setting($key);
 }
 
 /** ¿En esta oficina los videos de este programa se ven solo en la oficina? */

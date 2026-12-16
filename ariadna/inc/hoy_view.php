@@ -22,7 +22,7 @@ function ariadna_message(array $ctx, array $items, ?array $office): string
     foreach ($items as $it) if ($it['kind'] === 'tl' && strpos($it['title'], 'Reto ') === 0) return 'Hoy tienes tu ' . h(str_replace(' con tu Team Leader', '', $it['title'])) . ' con tu Team Leader. ' . T('msg_reto');
     foreach ($items as $it) if ($it['kind'] === 'tl') return 'Hoy te espera tu Team Leader en la oficina. Yo te acompaño todos los días, pero tu equipo está allá: no faltes. ' . T('msg_first');
     foreach ($items as $it) if ($it['kind'] === 'oficina' && $it['session']) return 'Hoy tienes un tema con tu oficina. Lleva libreta y pregunta todo lo que no te quede claro. ' . T('msg_first');
-    if (!empty($ctx['arranque'])) return 'Hoy tus ' . h((string)setting('arranque_llamadas')) . ' llamadas van primero. Cada llamada te quita un poco de miedo: haz de esto un hábito.';
+    if (!empty($ctx['arranque'])) return 'Hoy tus ' . h((string)office_num('arranque_llamadas')) . ' llamadas van primero. Cada llamada te quita un poco de miedo: haz de esto un hábito.';
     if (($ctx['days'][0] ?? 0) === 1) {
         $pw = plan_weeks()[$ctx['week']] ?? null;
         return 'Empezamos tu Semana ' . (int)$ctx['week'] . ($pw ? ': ' . h(mb_strtolower(oh_text($pw['title'], $office))) : '') . '. ' . T('msg_week');
@@ -129,7 +129,7 @@ function render_hoy(array $V): void
             $goal = $f === 'llamadas' ? 'Meta: 10 al día · ' . $min . ' esta semana · llevas ' . (int)($stats['week_totals'][$week][$f] ?? 0)
                 : ($min > 0 ? 'Meta de la semana: ' . $min . ' · llevas ' . (int)($stats['week_totals'][$week][$f] ?? 0) : '');
         } elseif ($f === 'contactos') {
-            $goal = !empty($ctx['arranque']) ? 'Meta de arranque: ' . setting('arranque_llamadas') . ' llamadas' : 'Tu meta: ' . goal_for($goals, $week, 'contactos') . ' al día';
+            $goal = !empty($ctx['arranque']) ? 'Meta de arranque: ' . office_num('arranque_llamadas') . ' llamadas' : 'Tu meta: ' . goal_for($goals, $week, 'contactos') . ' al día';
         } else {
             $g = goal_for($goals, $week, $f);
             if ($g > 0) $goal = 'Tu meta: ' . $g . ' esta semana · llevas ' . (int)($stats['week_totals'][$week][$f] ?? 0);

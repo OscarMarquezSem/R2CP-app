@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS offices (
   videos_office VARCHAR(40) NOT NULL DEFAULT '',
   crm_enabled TINYINT(1) NOT NULL DEFAULT 0,
   crm_name VARCHAR(60) NOT NULL DEFAULT 'CRM',
+  arranque_llamadas INT NULL,
+  min_contactos INT NULL,
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

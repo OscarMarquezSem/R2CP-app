@@ -205,6 +205,16 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (3):** sueltos en la carpeta de Ariadna: `oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`.
 
+## Actualización 20 (`ariadna_actualizacion_20.zip`) · incluye la 19
+
+**Qué trae:**
+1. **Contactos diarios por oficina (Ariadna):** en Configuración → Contactos diarios, el director o el gerente ajustan las llamadas de arranque y el mínimo de contactos al día (mínimo 5; vacío = el del programa). Lo ven los asesores, la meta del día y el aviso de metas bajas.
+2. **Todo lo de la 19:** el panel ya no tiene los textos para WhatsApp.
+3. **Playbook de Ariadna:** paso nuevo en «Antes de arrancar» y pregunta «¿Podemos pedir más o menos contactos al día?».
+4. **Base de datos v7:** se actualiza sola al abrir la app.
+
+**Archivos (7):** sueltos en la carpeta de Ariadna: `oficina.php`, `config_oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

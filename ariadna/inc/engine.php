@@ -231,6 +231,7 @@ function time_label(?string $t): string
 function build_schedule(array $adv, array $office): array
 {
     prog_set(advisor_program($adv));
+    $GLOBALS['__r2cp_office'] = $office;   // para los números que cada oficina puede ajustar
     $wd = advisor_workdays($adv, $office);
     $training = $adv['training_date'] ?: null;
     $start = $adv['start_date'];
@@ -476,10 +477,10 @@ function day_items(array $ctx, array $o = []): array
                 'video_url' => null, 'help' => [], 'session' => null, 'pending_session' => false];
             if ($r['key'] === 'R1' && prog() === 'residencial') {
                 if (!empty($ctx['arranque'])) {
-                    $it['title'] = str_replace('{n}', (string)setting('arranque_llamadas'), (string)setting('r1_arranque_title'));
+                    $it['title'] = str_replace('{n}', (string)office_num('arranque_llamadas', $office), (string)setting('r1_arranque_title'));
                     $it['origin'] = 'RUTINA DE ARRANQUE · ' . $ctx['arranque'] . ' DE ' . setting('arranque_dias');
                 } else {
-                    $g = $o['goal_contactos'] ?? (int)setting('goal_min_contactos_dia');
+                    $g = $o['goal_contactos'] ?? office_num('goal_min_contactos_dia', $office);
                     $it['title'] = str_replace('{meta}', (string)$g, (string)setting('r1_title'));
                 }
             }
@@ -580,12 +581,12 @@ function advisor_goals(int $advisorId): array
 function goal_for(array $goals, int $week, string $field): int
 {
     if (isset($goals[$week])) return (int)$goals[$week][$field];
-    return $field === 'contactos' ? (int)setting('goal_min_contactos_dia') : week_min($week, $field);
+    return $field === 'contactos' ? office_num('goal_min_contactos_dia') : week_min($week, $field);
 }
 
 function goal_minimum(int $week, string $field): int
 {
-    return $field === 'contactos' ? (int)setting('goal_min_contactos_dia') : week_min($week, $field);
+    return $field === 'contactos' ? office_num('goal_min_contactos_dia') : week_min($week, $field);
 }
 
 /** Metas por debajo del mínimo: [[campo, etiqueta, meta, mínimo], …] */
