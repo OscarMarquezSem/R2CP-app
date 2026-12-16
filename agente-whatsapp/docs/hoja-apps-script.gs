@@ -3,6 +3,8 @@
 // como "Aplicación web" (Ejecutar como: yo · Quién tiene acceso: cualquier usuario).
 // La URL que te da va en Railway como variable (p. ej. HOJA_IAD). Es secreta.
 
+// ID de la hoja (lo que va entre /d/ y /edit en su dirección). Vacío = la hoja donde está el script.
+const ID_HOJA = "";
 const PESTANA = "Entradas Meta";
 const ORDEN = [
   "created_time", "full_name", "whatsapp", "nivel_de_estudios", "campaign_name",
@@ -14,7 +16,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const hoja = SpreadsheetApp.getActive().getSheetByName(PESTANA);
+    const hoja = (ID_HOJA ? SpreadsheetApp.openById(ID_HOJA) : SpreadsheetApp.getActive()).getSheetByName(PESTANA);
     let encabezados = hoja.getLastColumn() ? hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0] : [];
     if (!encabezados.filter(String).length) {
       encabezados = ORDEN.slice();
