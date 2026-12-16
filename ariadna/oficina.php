@@ -52,18 +52,14 @@ $counts = ['verde' => 0, 'amarillo' => 0, 'rojo' => 0];
 $inProgram = 0;
 foreach ($rows as $r) { $counts[$r['stats']['status']['color']]++; if (!$r['stats']['finished']) $inProgram++; }
 $noTraining = advisors_without_training($office);
-$reminder = daily_reminder_text($office, $u);
 $attention = array_values(array_filter($rows, fn($r) => $r['stats']['status']['action'] !== ''));
 $unscheduled = office_unscheduled($office, $rows);
-$waReport = weekly_report_text($office, $rowsAll);
 
 page_start('Asesores', ['nav' => $u, 'office' => $office, 'active' => 'oficina', 'wide' => true]);
 ?>
 <div class="page-head">
   <div><span class="eyebrow">Panel de la oficina</span><h1>Tus asesores</h1></div>
   <div class="actions">
-    <button class="btn" type="button" data-copy="recordatorio">Copiar recordatorio del día</button>
-    <button class="btn" type="button" data-copy="reporteWa">Copiar reporte para WhatsApp</button>
     <a class="btn btn-main" href="#alta">+ Alta de asesor</a>
   </div>
 </div>
@@ -197,7 +193,7 @@ if ($inactive): ?>
   <p class="small muted">Dados de baja: <?php foreach ($inactive as $i => $x) echo ($i ? ', ' : '') . '<a href="asesor.php?id=' . (int)$x['id'] . $amp . '">' . h($x['name']) . '</a>'; ?></p>
 <?php endif; ?>
 
-<div class="cols">
+<div style="max-width:680px">
   <div class="card" id="alta">
     <h2>Alta de asesor</h2>
     <form method="post" class="form">
@@ -226,16 +222,6 @@ if ($inactive): ?>
       </details>
       <button class="btn btn-main">Dar de alta</button>
     </form>
-  </div>
-  <div class="card">
-    <h2>Recordatorio del día</h2>
-    <p class="small muted">Cópialo y pégalo en el grupo de WhatsApp de la oficina. Los asesores en descanso no aparecen.</p>
-    <textarea id="recordatorio" class="copyarea" readonly><?= h($reminder) ?></textarea>
-    <p><button class="btn" type="button" data-copy="recordatorio">Copiar recordatorio</button></p>
-    <h2>Reporte para WhatsApp</h2>
-    <p class="small muted">El mismo resumen del correo del viernes, en texto, para mandarlo a tu Team Leader o a tu gerente.</p>
-    <textarea id="reporteWa" class="copyarea" readonly><?= h($waReport) ?></textarea>
-    <p><button class="btn" type="button" data-copy="reporteWa">Copiar reporte</button></p>
   </div>
 </div>
 <?php page_end();

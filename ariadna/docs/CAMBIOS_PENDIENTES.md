@@ -199,6 +199,12 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (15):** sueltos en la carpeta de Ariadna: `oficina.php`, `asesor.php`, `config_oficina.php`, `admin_oficina.php`, `sesiones.php`, `hoy.php`, `playbook.html`, `Playbook_Ariadna.pdf`, `playbook_edalo.html`, `Playbook_Edalo.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `cron_tasks.php`, `hoy_view.php`. Dentro de `assets`: `style.css`.
 
+## Actualización 19 (`ariadna_actualizacion_19.zip`)
+
+**Qué trae:** el panel de la oficina ya no tiene «Recordatorio del día» ni «Reporte para WhatsApp» (ni sus botones de arriba): director, gerente y TL ven todo en el panel. El alta de asesor queda sola, más limpia. El playbook de Ariadna ya no los menciona.
+
+**Archivos (3):** sueltos en la carpeta de Ariadna: `oficina.php`, `playbook.html`, `Playbook_Ariadna.pdf`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |
