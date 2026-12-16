@@ -442,7 +442,7 @@ async function ejecutarHerramienta(
       if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
       const e = oficina.entrevista;
       if (!e.direccion && !e.mapa) {
-        return "Esta oficina no tiene dirección para compartir. No la envíes: dile que quien coordina le escribe por aquí con los detalles de la entrevista.";
+        return "Esta oficina no tiene dirección para compartir. No la envíes: sigue las indicaciones de la oficina sobre cómo se coordina la entrevista.";
       }
       const pie = [
         "Te comparto la dirección y el link de Google Maps para llegar:",

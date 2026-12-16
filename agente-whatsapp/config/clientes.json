@@ -189,7 +189,7 @@
         },
         {
           "pregunta": "¿Dónde está la oficina? ¿Dónde es la entrevista?",
-          "respuesta": "IAD es una empresa virtual. Fernando Morales te escribe para decirte dónde y con quién es tu entrevista."
+          "respuesta": "IAD es una empresa virtual. Fernando Morales se pone en contacto contigo para que se coordinen y definan juntos el día, la hora y el lugar de tu entrevista."
         },
         {
           "pregunta": "¿Hay que ir a una oficina? ¿Hay juntas?",
@@ -224,11 +224,11 @@
         }
       ],
       "entrevista": {
-        "modalidad": "IAD es una empresa virtual: Fernando Morales coordina las entrevistas y le dice al candidato dónde y con quién se entrevista",
+        "modalidad": "IAD es una empresa virtual: Fernando Morales se coordina con cada candidato para definir juntos el día, la hora y el lugar de la entrevista",
         "direccion": "",
-        "horarios": "No hay horario fijo ni dirección. Pregunta qué días y horarios tiene disponibles en general, usa solicitar_entrevista con esa preferencia y dile que Fernando Morales le escribe por aquí para decirle dónde, cuándo y con quién será su entrevista.",
-        "indicaciones": "No propongas horas concretas ni envíes ubicación. Al calificar: pregúntale su disponibilidad, pídele su nombre completo, usa solicitar_entrevista y cierra diciendo que Fernando Morales le escribe por aquí con los detalles.",
-        "entrevistador": "Fernando Morales (coordina las entrevistas)"
+        "horarios": "No hay horario fijo ni dirección: el día, la hora y el lugar los coordinan juntos el candidato y Fernando Morales. No propongas horas ni preguntes disponibilidad. Pídele su nombre completo, usa solicitar_entrevista (preferencia: \"Por coordinar con Fernando\") y dile: \"Fernando Morales se pone en contacto contigo para que se coordinen y definan juntos el día, la hora y el lugar de tu entrevista.\"",
+        "indicaciones": "Nunca digas que Fernando \"le va a decir\" o \"le va a indicar\" dónde o cuándo: se van a coordinar entre los dos. No propongas horas ni envíes ubicación.",
+        "entrevistador": "Fernando Morales (coordina las entrevistas con cada candidato)"
       },
       "avisos": [
         {
