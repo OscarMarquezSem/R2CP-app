@@ -172,22 +172,35 @@
           "respuesta": "No. El ingreso es por comisiones: empiezas con 35% y puedes escalar hasta 85%. Los detalles se platican en la entrevista."
         },
         {
-          "pregunta": "¿Necesito experiencia?",
-          "respuesta": "No. Buscamos personas sin experiencia en bienes raíces: la oficina te forma con University, Fast Track y webinars, y te acompaña desde el inicio."
-        },
-        {
           "pregunta": "No tengo clientes / no sé vender",
           "respuesta": "Es normal al empezar. Tienes acompañamiento, formación de carrera y acceso a la bolsa inmobiliaria nacional, así que no empiezas sin inventario. En la entrevista te explican cómo se trabaja."
         },
         {
           "pregunta": "¿Qué tan grande es el inventario?",
           "respuesta": "Trabajas con la bolsa inmobiliaria nacional, así que tienes inventario desde el inicio."
+        },
+        {
+          "pregunta": "¿Necesito experiencia?",
+          "respuesta": "No, al contrario: buscamos personas sin experiencia en bienes raíces, porque la oficina las forma desde cero con University, Fast Track y webinars, y las acompaña desde el inicio."
+        },
+        {
+          "pregunta": "¿Hay que pagar algo? ¿Tiene costo? ¿Hay cuota?",
+          "respuesta": "Sí hay una cuota mensual, pero no se cobra al empezar: se paga hasta que ya estás generando ingresos y puedes cubrirla. El monto y lo que incluye te lo explican en la entrevista. No lo menciones si no te preguntan, pero si preguntan, responde con la verdad. No inventes el monto."
+        },
+        {
+          "pregunta": "¿Dónde está la oficina? ¿Dónde es la entrevista?",
+          "respuesta": "IAD es una empresa virtual. Fernando Morales te escribe para decirte dónde y con quién es tu entrevista."
+        },
+        {
+          "pregunta": "¿Hay que ir a una oficina? ¿Hay juntas?",
+          "respuesta": "Es una empresa virtual: las juntas son por videoconferencia. Los detalles te los explican en la entrevista."
         }
       ],
       "preguntasFiltro": [
         {
           "id": "experiencia",
-          "pregunta": "¿Tienes experiencia en bienes raíces? (Buscamos perfiles sin experiencia; si tiene, no lo descartes.)"
+          "pregunta": "¿Tienes experiencia en bienes raíces?",
+          "descalificaSi": "ya trabaja o trabajó como asesor inmobiliario (responde con seguridad que sí tiene experiencia). Respuestas dudosas o mínimas (\"un poco\", \"vendí la casa de un familiar\", \"he ayudado a conocidos\") cuentan como SIN experiencia y sí califican"
         },
         {
           "id": "comision",
@@ -201,9 +214,8 @@
         },
         {
           "id": "estudios",
-          "pregunta": "¿Cuál es tu último grado de estudios?",
-          "descalificaSi": "su último grado es preparatoria o menor y no estudió licenciatura",
-          "revisarSi": "tiene la licenciatura trunca, es pasante o la está estudiando"
+          "pregunta": "¿Cuál es tu último grado de estudios? (Licenciatura terminada, trunca o de pasante sí califica.)",
+          "descalificaSi": "su último grado es preparatoria o menor y nunca estudió una licenciatura"
         },
         {
           "id": "equipo",
@@ -212,11 +224,11 @@
         }
       ],
       "entrevista": {
-        "modalidad": "presencial, en la oficina",
-        "direccion": "PENDIENTE",
-        "horarios": "PENDIENTE",
-        "indicaciones": "Pregunta qué día y hora le acomoda dentro del horario de entrevistas. Quien atiende confirma la cita por este mismo WhatsApp.",
-        "entrevistador": "el equipo de la oficina"
+        "modalidad": "IAD es una empresa virtual: Fernando Morales coordina las entrevistas y le dice al candidato dónde y con quién se entrevista",
+        "direccion": "",
+        "horarios": "No hay horario fijo ni dirección. Pregunta qué días y horarios tiene disponibles en general, usa solicitar_entrevista con esa preferencia y dile que Fernando Morales le escribe por aquí para decirle dónde, cuándo y con quién será su entrevista.",
+        "indicaciones": "No propongas horas concretas ni envíes ubicación. Al calificar: pregúntale su disponibilidad, pídele su nombre completo, usa solicitar_entrevista y cierra diciendo que Fernando Morales le escribe por aquí con los detalles.",
+        "entrevistador": "Fernando Morales (coordina las entrevistas)"
       },
       "avisos": [
         {
@@ -244,7 +256,8 @@
           ]
         }
       },
-      "notasInternas": "Avatar: emprendedores y vendedores de otros sectores, de 30 a 55 años (la edad es solo para segmentar los anuncios: nunca preguntes la edad ni descartes a nadie por ella). Segmento residencial. Perfil que la oficina NO quiere: personas sin valores, ventajosas o flojas; si en la plática notas señales de eso (busca dinero fácil, poco compromiso, quiere atajos), no lo descartes tú: anótalo en las notas de la entrevista para que la oficina lo valore."
+      "notasInternas": "Avatar: emprendedores y vendedores de otros sectores, de 30 a 55 años (la edad es solo para segmentar los anuncios: nunca preguntes la edad ni descartes a nadie por ella). Segmento residencial. No acepta asesores con experiencia: si tiene experiencia real, agradécele con calidez y explícale que esta oportunidad es para quien empieza desde cero. Perfil que la oficina NO quiere: personas sin valores, ventajosas o flojas; si en la plática notas señales de eso (busca dinero fácil, poco compromiso, quiere atajos), no lo descartes tú: anótalo en las notas de la entrevista para que la oficina lo valore.",
+      "compromisosDeTiempo": "Las juntas son por videoconferencia. Se busca tiempo completo."
     }
   ]
 }

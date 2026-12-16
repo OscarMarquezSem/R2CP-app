@@ -89,7 +89,9 @@ function describirOficina(o: Oficina): string {
     ...o.preguntasFrecuentes.map((f) => `- ${f.pregunta} → ${f.respuesta}`),
     "",
     `Entrevista: ${o.entrevista.modalidad}`,
-    `Dirección: ${o.entrevista.direccion}`,
+    o.entrevista.direccion
+      ? `Dirección: ${o.entrevista.direccion}`
+      : "Dirección: no hay dirección para compartir (no uses enviar_ubicacion).",
   ];
   // Con agenda, el agente propone horas concretas; el rango general solo lo confunde.
   if (!o.entrevista.agenda) lineas.push(`Horarios para entrevista: ${o.entrevista.horarios}`);
@@ -439,6 +441,9 @@ async function ejecutarHerramienta(
       const oficina = buscarOficina(c.oficinaId);
       if (!oficina) return "Todavía no hay oficina asignada; primero usa asignar_oficina.";
       const e = oficina.entrevista;
+      if (!e.direccion && !e.mapa) {
+        return "Esta oficina no tiene dirección para compartir. No la envíes: dile que quien coordina le escribe por aquí con los detalles de la entrevista.";
+      }
       const pie = [
         "Te comparto la dirección y el link de Google Maps para llegar:",
         `📍 *${oficina.nombrePublico}*`,
