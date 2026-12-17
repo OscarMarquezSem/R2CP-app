@@ -32,9 +32,9 @@ test("normaliza teléfonos de México", () => {
   assert.equal(normalizarTelefono("+52 998 123 4567"), "529981234567");
 });
 
-test("detecta la oficina por palabra clave o por ser la única activa", () => {
+test("detecta la oficina por palabra clave; sin pistas no asigna (requiereOrigen)", () => {
   assert.equal(detectarOficina({ texto: "Hola, me interesa en Cancún" })?.id, "cancun-01");
-  assert.equal(detectarOficina({})?.id, "cancun-01");
+  assert.equal(detectarOficina({}), undefined);
 });
 
 test("valida la firma de Meta", () => {
@@ -72,6 +72,7 @@ test("lead de formulario: pide clave y manda la plantilla de bienvenida", async 
     body: JSON.stringify({
       telefono: "998 765 4321",
       nombre: "Luis Pérez",
+      oficina_id: "cancun-01",
       respuestas: { comision: "Sí", auto: "No" },
     }),
   });

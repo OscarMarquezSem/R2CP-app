@@ -64,6 +64,10 @@ export interface Oficina {
     formularios?: string[]; // IDs de formularios de Meta (los manda Make)
     anuncios?: string[]; // IDs de anuncios que abren WhatsApp
     palabrasClave?: string[]; // texto en el primer mensaje, p. ej. "cancún"
+    // true = no se le asigna un candidato solo por ser la única oficina activa: tiene que
+    // venir de su anuncio o formulario, mencionar una palabra clave o decir su ciudad.
+    // Sirve cuando el número también recibe mensajes de una página general.
+    requiereOrigen?: boolean;
   };
   // Mensajes que la oficina ya usa con sus candidatos; el agente los toma como base del tono.
   mensajesModelo?: {
@@ -98,6 +102,13 @@ export function cargarOficinas(): Oficina[] {
   const oficinas = (JSON.parse(texto) as { oficinas: Oficina[] }).oficinas;
   cache = { cargado: Date.now(), oficinas };
   return oficinas;
+}
+
+// A quién avisar de candidatos de ciudades sin oficina activa, para referirlos
+// a otra inmobiliaria (campo "referidos" al inicio de config/clientes.json).
+export function contactosReferidos(): { nombre: string; whatsapp: string }[] {
+  const texto = fs.readFileSync(config.archivoClientes, "utf8");
+  return (JSON.parse(texto) as { referidos?: { nombre: string; whatsapp: string }[] }).referidos ?? [];
 }
 
 export function oficinasActivas(): Oficina[] {
@@ -139,6 +150,6 @@ export function detectarOficina(pistas: {
     if (coinciden.length === 1) return coinciden[0];
   }
   // Si solo hay una oficina activa, es esa.
-  if (activas.length === 1) return activas[0];
+  if (activas.length === 1 && !activas[0].origen.requiereOrigen) return activas[0];
   return undefined;
 }

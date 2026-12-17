@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
-import { buscarOficina, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
+import { buscarOficina, contactosReferidos, oficinasActivas, type Camino, type Oficina } from "./clientes.js";
 import { esBsuid, todasLasConversaciones, type Conversacion } from "./store.js";
 import { formatearMensaje } from "./formato.js";
 import { enviarAHoja } from "./hoja.js";
@@ -143,7 +143,7 @@ function bloqueOficina(c: Conversacion): string {
   return `TODAVÍA NO SABEMOS A QUÉ OFICINA PERTENECE ESTE CANDIDATO.
 Pregúntale en qué ciudad le interesa trabajar y, cuando lo sepas, usa asignar_oficina. Vacantes activas:
 ${lista || "(ninguna)"}
-Si su ciudad no está en la lista, agradécele, dile que por ahora no hay vacantes en su ciudad y cierra con amabilidad.`;
+Si su ciudad no está en la lista, no lo despidas: dile con calidez que podemos ponerlo en contacto con una oficina inmobiliaria de su zona. Si no sabes su nombre completo, pídeselo. Con su nombre y su ciudad, usa referir_candidato y dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí. No prometas fechas ni nombres de oficinas, y no le hagas las preguntas de filtro.`;
 }
 
 async function datosDelCandidato(c: Conversacion): Promise<string> {
@@ -278,6 +278,22 @@ const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: "referir_candidato",
+    description:
+      "Solo para candidatos de una ciudad donde no hay oficina activa: registra su nombre y su ciudad y avisa para referirlo a una oficina de su zona.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        nombre_completo: { type: "string" },
+        ciudad: { type: "string", description: "Ciudad (y estado) donde quiere trabajar." },
+        notas: { type: "string", description: "Experiencia u otros datos útiles que haya dado. Cadena vacía si no hay." },
+      },
+      required: ["nombre_completo", "ciudad", "notas"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "asignar_oficina",
     description: "Asigna la oficina (vacante) a la que pertenece el candidato, según la ciudad que le interesa.",
     strict: true,
@@ -301,9 +317,12 @@ function resumenRespuestas(c: Conversacion, o: Oficina | undefined): string {
   return partes.join(" · ") || "sin respuestas registradas";
 }
 
-async function avisarOficina(c: Conversacion, tipo: string, detalle: string): Promise<string> {
-  const oficina = buscarOficina(c.oficinaId);
-  const destinos = oficina?.avisos ?? [];
+async function avisarOficina(
+  c: Conversacion,
+  tipo: string,
+  detalle: string,
+  destinos = buscarOficina(c.oficinaId)?.avisos ?? [],
+): Promise<string> {
   if (!destinos.length) return "No hay a quién avisar: la oficina no tiene contactos configurados.";
   const nombre = c.nombre || c.nombrePerfil || "Sin nombre";
   const enlace = esBsuid(c.telefono)
@@ -465,6 +484,24 @@ async function ejecutarHerramienta(
     }
     case "consultar_a_la_oficina":
       return avisarOficina(c, "Duda de un candidato", String(entrada.duda ?? ""));
+    case "referir_candidato": {
+      const nombreCompleto = String(entrada.nombre_completo ?? "").trim();
+      if (nombreCompleto) c.nombre = nombreCompleto;
+      const ciudad = String(entrada.ciudad ?? "").trim();
+      const notas = String(entrada.notas ?? "").trim();
+      c.respuestas.ciudad = ciudad;
+      c.estado = "en_revision";
+      c.motivoResultado = `Referir a una oficina de ${ciudad}`;
+      const destinos = contactosReferidos();
+      if (!destinos.length) return "Registrado (no hay a quién avisar de referidos).";
+      const aviso = await avisarOficina(
+        c,
+        "Candidato para referir a otra ciudad",
+        `Ciudad: ${ciudad}` + (notas ? `. ${notas}` : ""),
+        destinos,
+      );
+      return `${aviso} Dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí, y despídete con calidez.`;
+    }
     case "asignar_oficina": {
       const oficina = buscarOficina(String(entrada.oficina_id ?? ""));
       if (!oficina || !oficina.activa) return "Esa oficina no existe o no está activa.";

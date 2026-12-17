@@ -1,4 +1,10 @@
 {
+  "referidos": [
+    {
+      "nombre": "Oscar Márquez",
+      "whatsapp": "529982003911"
+    }
+  ],
   "oficinas": [
     {
       "id": "cancun-01",
@@ -107,7 +113,8 @@
           "cancun",
           "quintana roo",
           "playa del carmen"
-        ]
+        ],
+        "requiereOrigen": true
       },
       "notasInternas": "",
       "mensajesModelo": {
