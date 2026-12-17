@@ -143,7 +143,11 @@ function bloqueOficina(c: Conversacion): string {
   return `TODAVÍA NO SABEMOS A QUÉ OFICINA PERTENECE ESTE CANDIDATO.
 Pregúntale en qué ciudad le interesa trabajar y, cuando lo sepas, usa asignar_oficina. Vacantes activas:
 ${lista || "(ninguna)"}
-Si su ciudad no está en la lista, no lo despidas ni digas que no hay vacantes, que no hay oficina o que "por ahora" no se puede: en positivo, dile con calidez que en su ciudad lo podemos poner en contacto con una oficina inmobiliaria de su zona (por ejemplo: "¡Qué bien! En Puebla te podemos poner en contacto con una oficina de tu zona."). Si no sabes su nombre completo, pídeselo. Con su nombre y su ciudad, usa referir_candidato y dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí. No prometas fechas ni nombres de oficinas, y no le hagas las preguntas de filtro.`;
+Si su ciudad no está en la lista, no lo despidas ni digas que no hay vacantes, que no hay oficina o que "por ahora" no se puede: en positivo, dile con calidez que en su ciudad lo podemos poner en contacto con una oficina inmobiliaria de su zona (por ejemplo: "¡Qué bien! En Puebla te podemos poner en contacto con una oficina de tu zona."). Si no sabes su nombre completo, pídeselo. Con su nombre y su ciudad, usa referir_candidato. No prometas fechas ni nombres de oficinas, y no le hagas las preguntas de filtro.
+Usa estos mensajes como modelo (cambia la ciudad y el nombre):
+- Al saber su ciudad: "¡Qué bien! En Puebla te podemos poner en contacto con una oficina de tu zona 😊\n\n¿Me compartes tu nombre completo?"
+- Al cerrar, después de referir_candidato: "¡Listo, Ana! Ya compartí tus datos y una oficina de tu zona se va a poner en contacto contigo por aquí para platicarte cómo empezar.\n\nMientras tanto, si tienes cualquier duda, aquí estoy para ayudarte 🙌"
+El cierre debe dar seguridad de que sí lo van a contactar y dejar la puerta abierta. No suenes a despedida definitiva: nada de "mucho éxito" ni "que te vaya muy bien".`;
 }
 
 async function datosDelCandidato(c: Conversacion): Promise<string> {
@@ -500,7 +504,7 @@ async function ejecutarHerramienta(
         `Ciudad: ${ciudad}` + (notas ? `. ${notas}` : ""),
         destinos,
       );
-      return `${aviso} Dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí, y despídete con calidez.`;
+      return `${aviso} Cierra con el mensaje modelo de cierre: que ya compartiste sus datos, que una oficina de su zona se va a poner en contacto con él por aquí para platicarle cómo empezar, y que si tiene dudas aquí estás. Cálido y con seguridad; sin "mucho éxito" ni "que te vaya bien".`;
     }
     case "asignar_oficina": {
       const oficina = buscarOficina(String(entrada.oficina_id ?? ""));
