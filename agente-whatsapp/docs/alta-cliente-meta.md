@@ -6,6 +6,9 @@ y abran el chat de Susy (+52 998 413 7770, portafolio **Quiero Ser Asesor Inmobi
 > Estado: **confirmado** con Top Properties (diciembre 2026): el anuncio publica sin errores.
 > Meta permite hasta 50 números de WhatsApp por página.
 
+**Identificador del portafolio de Quiero Ser Asesor Inmobiliario: `769721071636640`**
+(es el que se le da al cliente; no es secreto. El de Top Properties es otro: 965976129041680).
+
 ## Las 4 reglas que no se pueden olvidar
 
 1. El cliente comparte **las DOS cosas** con Quiero Ser: su **página** y su **cuenta publicitaria** (no una u otra).
@@ -18,19 +21,18 @@ y abran el chat de Susy (+52 998 413 7770, portafolio **Quiero Ser Asesor Inmobi
 
 - Que tenga un **portafolio comercial** (business.facebook.com) con su página de Facebook y su cuenta
   publicitaria con tarjeta, y que sea **administrador** de ese portafolio.
-- Le das el **identificador del portafolio de Quiero Ser Asesor**
-  (Quiero Ser → ⚙️ Configuración → Información del negocio → Identificador). No es secreto.
+- Le das el **identificador del portafolio de Quiero Ser Asesor: `769721071636640`**. No es secreto.
 
 ## Paso 1 · El cliente comparte su página (en SU portafolio)
 
 1. business.facebook.com → elegir **su portafolio** → ⚙️ **Configuración**.
 2. **Cuentas** → **Páginas** (no "Cuentas de WhatsApp") → su página → **Asignar socio**.
-3. **Identificador del portafolio comercial** → pegar el de Quiero Ser → **Siguiente** → **Control total** → **Asignar**.
+3. **Identificador del portafolio comercial** → pegar **769721071636640** → **Siguiente** → **Control total** → **Asignar**.
 
 ## Paso 2 · El cliente comparte su cuenta publicitaria (en SU portafolio)
 
 1. Misma Configuración → **Cuentas** → **Cuentas publicitarias** → su cuenta → **Asignar socio**.
-2. Mismo identificador → **Control total** → **Asignar**.
+2. Mismo identificador (**769721071636640**) → **Control total** → **Asignar**.
 3. La tarjeta sigue siendo la del cliente: Meta le cobra y le factura a él.
 
 Comprobación: en su portafolio, cuenta publicitaria → pestaña **Socios** → debe aparecer
