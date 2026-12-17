@@ -143,7 +143,7 @@ function bloqueOficina(c: Conversacion): string {
   return `TODAVÍA NO SABEMOS A QUÉ OFICINA PERTENECE ESTE CANDIDATO.
 Pregúntale en qué ciudad le interesa trabajar y, cuando lo sepas, usa asignar_oficina. Vacantes activas:
 ${lista || "(ninguna)"}
-Si su ciudad no está en la lista, no lo despidas: dile con calidez que podemos ponerlo en contacto con una oficina inmobiliaria de su zona. Si no sabes su nombre completo, pídeselo. Con su nombre y su ciudad, usa referir_candidato y dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí. No prometas fechas ni nombres de oficinas, y no le hagas las preguntas de filtro.`;
+Si su ciudad no está en la lista, no lo despidas ni digas que no hay vacantes, que no hay oficina o que "por ahora" no se puede: en positivo, dile con calidez que en su ciudad lo podemos poner en contacto con una oficina inmobiliaria de su zona (por ejemplo: "¡Qué bien! En Puebla te podemos poner en contacto con una oficina de tu zona."). Si no sabes su nombre completo, pídeselo. Con su nombre y su ciudad, usa referir_candidato y dile que vas a compartir sus datos para que una oficina de su zona lo contacte por aquí. No prometas fechas ni nombres de oficinas, y no le hagas las preguntas de filtro.`;
 }
 
 async function datosDelCandidato(c: Conversacion): Promise<string> {
