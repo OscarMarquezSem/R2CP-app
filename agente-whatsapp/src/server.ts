@@ -356,8 +356,26 @@ if (process.argv[1] && /server\.(ts|js)$/.test(process.argv[1])) {
       console.warn(`⚠️  La oficina "${o.id}" tiene datos [PENDIENTE] en ${config.archivoClientes}`);
     }
   }
-  crearApp().listen(config.puerto, () => {
+  const servidor = crearApp().listen(config.puerto, () => {
     console.log(`Agente de reclutamiento escuchando en el puerto ${config.puerto}`);
   });
   iniciarRecordatorios();
+
+  // Un error suelto se registra en los logs, pero no tumba al agente.
+  process.on("unhandledRejection", (error) => console.error("Error no controlado (promesa):", error));
+  process.on("uncaughtException", (error) => console.error("Error no controlado:", error));
+
+  // Railway manda SIGTERM al publicar una versión nueva: terminamos de contestar
+  // lo que esté en curso y salimos limpio (código 0) para que no cuente como caída.
+  let apagando = false;
+  const apagar = async (senal: string) => {
+    if (apagando) return;
+    apagando = true;
+    console.log(`${senal} recibido: terminando lo pendiente antes de apagar…`);
+    servidor.close();
+    await Promise.race([esperarColas(), new Promise((r) => setTimeout(r, 20_000))]);
+    process.exit(0);
+  };
+  process.on("SIGTERM", () => void apagar("SIGTERM"));
+  process.on("SIGINT", () => void apagar("SIGINT"));
 }
