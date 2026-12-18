@@ -215,6 +215,12 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (10):** sueltos en la carpeta de Ariadna: `oficina.php`, `config_oficina.php`, `asesor.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`, `cron_tasks.php`. Dentro de `assets`: `style.css`.
 
+## Paquete completo 21 (`ariadna_completa_21.zip`)
+
+**Para qué:** dejar la app al día de una sola vez cuando no se sabe qué actualizaciones se subieron. Trae los 53 archivos de la app en su versión más reciente (todo lo de las actualizaciones 7 a 20). **No trae** `config.php`, las carpetas `storage`, `uploads`, `cron` ni `install`, ni los `.htaccess`, así que no toca la configuración, las fotos ni los datos.
+
+**Cómo aplicarlo:** sube el zip a la carpeta de Ariadna → Extraer a → Aquí, reemplazando los archivos existentes.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |
