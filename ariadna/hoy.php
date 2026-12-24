@@ -103,6 +103,29 @@ $items = $ctx ? day_items($ctx, [
 ]) : [];
 
 // ---------------------------------------------------------------------------
+// Mi Mapa: lo puede revisar y cambiar cuando quiera
+// ---------------------------------------------------------------------------
+if (($_GET['v'] ?? $_POST['v'] ?? '') === 'mimapa' && prog() === 'residencial') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'mimapa') {
+        adv_csrf_check($t);
+        $gm = (int)preg_replace('/\D/', '', (string)($_POST['mm']['gastos'] ?? ''));
+        $cm = (int)preg_replace('/\D/', '', (string)($_POST['mm']['comision'] ?? ''));
+        if (mimapa_save($adv, $gm, $cm)) flash('Guardé tu Mi Mapa.', 'ok');
+        else flash('Escribe tus gastos del mes y tu comisión promedio.', 'err');
+        redirect($self . '&v=mimapa');
+    }
+    page_start('Mi Mapa', $opts);
+    advisor_header('Mi Mapa');
+    echo '<header class="hero"><h1>Mi Mapa</h1><p class="hero-sub">Tu meta real de ingresos y tus contactos de cada día</p></header>';
+    echo '<form method="post" class="card">' . adv_csrf_field($t) . '<input type="hidden" name="t" value="' . h($t) . '"><input type="hidden" name="v" value="mimapa"><input type="hidden" name="action" value="mimapa">';
+    mimapa_block($adv, $office, false);
+    echo '<button class="btn btn-main btn-block">Guardar mi Mi Mapa</button></form>';
+    echo '<p class="center"><a href="' . h($self) . '">Volver a mi día</a></p>';
+    page_end();
+    exit;
+}
+
+// ---------------------------------------------------------------------------
 // Guardar mi día
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'save' && $ctx) {
@@ -149,6 +172,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'save' && $ctx) 
                 $isDone = 1;
                 if ($low) $lowAlert = [$it['week'], $low];
             }
+        }
+
+        if ($it['kind'] === 'mimapa' && isset($_POST['mm'])) {
+            $gm = (int)preg_replace('/\D/', '', (string)($_POST['mm']['gastos'] ?? ''));
+            $cm = (int)preg_replace('/\D/', '', (string)($_POST['mm']['comision'] ?? ''));
+            if (mimapa_save($adv, $gm, $cm)) { $isDone = 1; $adv = one('SELECT * FROM advisors WHERE id = ?', [$adv['id']]); }
         }
 
         $photo = null;

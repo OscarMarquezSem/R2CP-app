@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '1.8.0');
+define('APP_VERSION', '1.9.0');
 
 if (!is_file(APP_ROOT . '/config.php')) {
     if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'install.php') {
@@ -167,11 +167,12 @@ function ensure_schema(): void
     if ($done) return;
     $done = true;
     $v = (int)setting('schema_version');
-    if ($v >= 7) return;
-    if ($v >= 6) { ensure_schema_v7(); return; }
-    if ($v >= 5) { ensure_schema_v6(); ensure_schema_v7(); return; }
-    if ($v >= 4) { ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); return; }
-    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); return; }
+    if ($v >= 8) return;
+    if ($v >= 7) { ensure_schema_v8(); return; }
+    if ($v >= 6) { ensure_schema_v7(); ensure_schema_v8(); return; }
+    if ($v >= 5) { ensure_schema_v6(); ensure_schema_v7(); ensure_schema_v8(); return; }
+    if ($v >= 4) { ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); ensure_schema_v8(); return; }
+    if ($v >= 3) { ensure_schema_v4(); ensure_schema_v5(); ensure_schema_v6(); ensure_schema_v7(); ensure_schema_v8(); return; }
     if ($v < 2) db()->exec("CREATE TABLE IF NOT EXISTS advisor_events (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         advisor_id INT UNSIGNED NOT NULL,
@@ -206,6 +207,7 @@ function ensure_schema(): void
     ensure_schema_v5();
     ensure_schema_v6();
     ensure_schema_v7();
+    ensure_schema_v8();
 }
 
 /** Versión 4: dos programas (Ariadna · Residencial y Edalo · Comercial e Industrial). */
@@ -273,6 +275,34 @@ function ensure_schema_v7(): void
         if (!$has('advisors', $c)) db()->exec("ALTER TABLE advisors ADD COLUMN $c $def");
     }
     set_setting('schema_version', '7');
+}
+
+/**
+ * v8: Mi Mapa en la app. El asesor guarda sus gastos del mes y su comisión promedio (con historial de cambios);
+ * la oficina puede dejar puesta la comisión promedio. La actividad de la Semana 1, Día 2 pasa a llenarse en Ariadna.
+ */
+function ensure_schema_v8(): void
+{
+    $has = fn(string $t, string $c): bool => (bool)all("SHOW COLUMNS FROM `$t` LIKE '$c'");
+    foreach (['mm_gastos_mes' => 'INT NULL', 'mm_comision' => 'INT NULL', 'mm_at' => 'DATETIME NULL'] as $c => $def) {
+        if (!$has('advisors', $c)) db()->exec("ALTER TABLE advisors ADD COLUMN $c $def");
+    }
+    if (!$has('offices', 'comision_promedio')) db()->exec("ALTER TABLE offices ADD COLUMN comision_promedio INT NULL");
+    db()->exec("CREATE TABLE IF NOT EXISTS advisor_mimapa (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        advisor_id INT UNSIGNED NOT NULL,
+        gastos_mes INT NOT NULL,
+        comision INT NOT NULL,
+        created_at DATETIME NOT NULL,
+        KEY idx_adv (advisor_id),
+        CONSTRAINT fk_mm_adv FOREIGN KEY (advisor_id) REFERENCES advisors(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // El plan de Ariadna: Mi Mapa se llena en la app; la foto del viernes es la de su registro de contactos.
+    q("UPDATE plan_activities SET kind = 'mimapa', guide = ? WHERE program = 'residencial' AND title = 'Llena Mi Mapa (tu meta real de ingresos)' AND kind <> 'mimapa'", [MIMAPA_GUIDE]);
+    q("UPDATE plan_activities SET title = 'Sube la foto de tu registro de contactos de la semana', guide = ? WHERE program = 'residencial' AND title = 'Sube la foto de tus páginas llenas de Mi Mapa'",
+        ['Toma foto de tu registro de contactos de la semana (tu agenda, la lista de tu celular o el CRM de tu oficina) y súbela aquí. Tu oficina la ve en Ariadna.']);
+    q("UPDATE plan_weeks SET material = REPLACE(material, 'Mi Mapa (documento aparte, se llena a mano)', 'Mi Mapa (se llena en Ariadna o en sus hojas)') WHERE program = 'residencial'");
+    set_setting('schema_version', '8');
 }
 
 const ADVISOR_CONTACTS_MIN = 5;   // lo menos que se le puede ajustar a un asesor

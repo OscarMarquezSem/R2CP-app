@@ -321,3 +321,13 @@ body.prog-industrial .thread path { stroke: #4F769C; }
 .prog-tabs a { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; min-height: 44px; display: inline-flex; align-items: center; }
 .prog-tabs a.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 .progs { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; } .progs legend { margin-bottom: 6px; }
+
+/* Mi Mapa */
+.mimapa .lbl .small{display:block;font-weight:400;margin-bottom:4px}
+.mm-tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.mm-tbl td{padding:7px 6px;border-bottom:1px solid var(--line,#e5e1d8);vertical-align:top}
+.mm-tbl td.n{text-align:right;font-weight:700;white-space:nowrap}
+.mm-l{width:28px;font-weight:700;color:var(--gold,#B89860)}
+.mm-h td{background:#f7f1e6;font-size:16px}
+.mm-msg{margin-top:8px}
+a.mm-sum{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit}

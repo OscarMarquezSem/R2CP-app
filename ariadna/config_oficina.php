@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             return $n > (int)setting($key) ? $n : null;
         };
         $a = $val('arranque_llamadas', 'arranque_llamadas'); $m = $val('min_contactos', 'goal_min_contactos_dia');
-        q('UPDATE offices SET arranque_llamadas = ?, min_contactos = ? WHERE id = ?', [$a, $m, $office['id']]);
+        $cp = (int)preg_replace('/\D/', '', (string)post('comision_promedio'));
+        q('UPDATE offices SET arranque_llamadas = ?, min_contactos = ?, comision_promedio = ? WHERE id = ?', [$a, $m, $cp > 0 ? min(99999999, $cp) : null, $office['id']]);
         $low = (trim((string)post('arranque_llamadas')) !== '' && $a === null && (int)post('arranque_llamadas') < (int)setting('arranque_llamadas'))
             || (trim((string)post('min_contactos')) !== '' && $m === null && (int)post('min_contactos') < (int)setting('goal_min_contactos_dia'));
         flash($low ? 'Guardado. Los números no se pueden bajar del programa (' . (int)setting('goal_min_contactos_dia') . '): se quedó el del programa. Para un asesor con experiencia que ya usó su lista, ajusta su meta en su detalle.'
@@ -187,6 +188,9 @@ $hidden = is_admin($u) ? '<input type="hidden" name="office" value="' . (int)$of
       <label>Mínimo de contactos al día (después del arranque)
         <input type="number" name="min_contactos" min="<?= $defM ?>" max="200" inputmode="numeric" value="<?= h((string)($office['min_contactos'] ?? '')) ?>" placeholder="<?= $defM ?> (el del programa)"<?= $canNum ? '' : ' disabled' ?>></label>
     </div>
+    <label>Comisión promedio por lado (para Mi Mapa)
+      <input type="text" name="comision_promedio" inputmode="numeric" value="<?= !empty($office['comision_promedio']) ? number_format((int)$office['comision_promedio'], 0, '.', ',') : '' ?>" placeholder="Ej. 30,000"<?= $canNum ? '' : ' disabled' ?>></label>
+    <p class="small muted">Si la pones, tus asesores la ven ya escrita al llenar su Mi Mapa en Ariadna (la pueden cambiar). Si la dejas vacía, se la indica su Team Leader.</p>
     <p class="small muted">Hoy aplica: <b><?= office_base_num('arranque_llamadas', $office) ?></b> llamadas de arranque y un mínimo de <b><?= office_base_num('goal_min_contactos_dia', $office) ?></b> contactos al día. Si un asesor se pone una meta por debajo del mínimo, te aviso.</p>
     <?php if ($canNum): ?><button class="btn btn-main">Guardar</button><?php else: ?><p class="small muted">Lo cambian el director o el gerente.</p><?php endif; ?>
   </form>

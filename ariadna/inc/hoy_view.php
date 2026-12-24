@@ -91,6 +91,11 @@ function render_hoy(array $V): void
     echo '<section class="progress card"><div class="prog-row"><span>Tu semana</span><b>' . $weekPct . '%</b></div>' . bar($weekPct)
         . '<div class="prog-row"><span>' . h(P()['course']) . ' · Semana ' . (int)$week . ' de ' . prog_weeks() . '</span><b>' . $programPct . '%</b></div>' . bar($programPct, 'gold') . '</section>';
 
+    if (prog() === 'residencial' && !empty($adv['mm_at']) && ($mm = mimapa_calc((int)$adv['mm_gastos_mes'], (int)$adv['mm_comision']))) {
+        echo '<a class="card mm-sum" href="' . ($preview ? '#' : 'hoy.php?t=' . h($t) . '&amp;v=mimapa') . '"><span class="eyebrow">Mi Mapa</span>'
+            . '<span>Tu meta de ingresos: <b>' . mimapa_money($mm['A']) . ' al año</b> · Te marca <b>' . $mm['H_dia'] . '</b> contactos al día</span><span class="small muted">Revisar o cambiar ›</span></a>';
+    }
+
     if (!$preview) {
         echo '<div class="card push-card" id="pushCard" hidden><p><b>¿Te aviso por aquí?</b> Te mando un aviso en la mañana con lo que te toca y otro a las 8 pm solo si no me has contado cómo te fue.</p>'
             . '<button type="button" class="btn btn-block" id="pushBtn" data-key="' . h(vapid_public_key()) . '" data-t="' . h($t) . '">' . h(T('push_btn')) . '</button></div>';
@@ -223,18 +228,19 @@ function render_item(array $it, array $V): void
         reto_result_box($it, $V);
     }
 
-    $open = in_array($it['kind'], ['repaso', 'metas'], true);
+    $open = in_array($it['kind'], ['repaso', 'metas', 'mimapa'], true);
     echo '<details class="act-more"' . ($open ? ' open' : '') . '><summary>Te explico cómo hacerla</summary>';
     if (trim((string)$it['guide']) !== '') echo '<p class="guide">' . nl2br(h($it['guide'])) . '</p>';
     if ($it['kind'] === 'agenda') agenda_list($it['week'], $V['sessions'] ?? [], $office);
     if ($it['kind'] === 'metas') goals_block($V, $it['week']);
+    if ($it['kind'] === 'mimapa') mimapa_block($V['adv'], $office, $preview);
     if ($it['kind'] === 'repaso') repaso_block($V, $it['week']);
     if ($it['help']) {
         echo '<div class="help-links"><span class="eyebrow">Si lo necesitas · Videos de apoyo</span>';
         foreach ($it['help'] as $hl) echo '<a href="' . h($hl['url']) . '" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span>' . h($hl['title']) . '</a>';
         echo '</div>';
     }
-    if ($it['kind'] !== 'metas') {
+    if (!in_array($it['kind'], ['metas', 'mimapa'], true)) {
         echo '<label class="lbl">Cuéntame cómo te fue<textarea name="res[' . $k . ']" rows="2" placeholder="Escribe aquí cómo te fue">' . h($li['result_text'] ?? '') . '</textarea></label>';
     }
     if ($it['kind'] === 'foto') {
@@ -334,6 +340,40 @@ function agenda_list(int $week, array $sessions, ?array $office): void
             . ($a['when'] ? ' <span class="small muted">(' . h($a['when']) . ')</span>' : '') . '</li>';
     }
     echo '</ul>';
+}
+
+/** Mi Mapa en la app: la misma cuenta de la hoja (A a H), calculada mientras escribe. */
+function mimapa_block(array $adv, ?array $office, bool $preview): void
+{
+    $g = (int)($adv['mm_gastos_mes'] ?? 0);
+    $c = (int)($adv['mm_comision'] ?? 0) ?: (int)($office['comision_promedio'] ?? 0);
+    $min = (int)office_num('goal_min_contactos_dia');
+    $dis = $preview ? ' disabled' : '';
+    echo '<div class="mimapa" data-mimapa data-min="' . $min . '">';
+    echo '<div class="grid2"><label class="lbl">Mis gastos del mes<span class="small muted">Lo mínimo que necesitas para vivir de tu negocio</span>'
+        . '<input type="text" inputmode="numeric" name="mm[gastos]" value="' . ($g ? number_format($g, 0, '.', ',') : '') . '" placeholder="$25,000" data-mm="g"' . $dis . '></label>'
+        . '<label class="lbl">Comisión promedio por lado<span class="small muted">Te la indica tu Team Leader' . (!empty($office['comision_promedio']) ? '; tu oficina dejó puesta la suya' : '') . '</span>'
+        . '<input type="text" inputmode="numeric" name="mm[comision]" value="' . ($c ? number_format($c, 0, '.', ',') : '') . '" placeholder="$30,000" data-mm="c"' . $dis . '></label></div>';
+    $rows = [
+        ['A', 'Tu meta de ingresos del año', 'Gastos del mes × 12'],
+        ['B', 'Comisión promedio', 'La indica tu Team Leader'],
+        ['C', 'Lados al año', 'A ÷ B'],
+        ['D', 'Exclusivas', 'C × 0.70'],
+        ['E', 'Citas', 'D × 5'],
+        ['F', 'Contactos al año', 'E × 15'],
+        ['G', 'Contactos por semana', 'F ÷ 48'],
+        ['H', 'Contactos al día', 'G ÷ 6'],
+    ];
+    $r = mimapa_calc($g, $c);
+    echo '<table class="mm-tbl"><tbody>';
+    foreach ($rows as [$L, $label, $how]) {
+        $v = $r ? (in_array($L, ['A', 'B'], true) ? mimapa_money($r[$L]) : mimapa_num($r[$L])) : '—';
+        echo '<tr' . ($L === 'H' ? ' class="mm-h"' : '') . '><td class="mm-l">' . $L . '</td><td>' . h($label) . '<span class="small muted"> · ' . h($how) . '</span></td><td class="n" data-mm-out="' . $L . '">' . $v . '</td></tr>';
+    }
+    echo '</tbody></table>';
+    echo '<div class="box mm-msg"><b>Tu Mi Mapa te marca <span data-mm-out="Hd">' . ($r ? $r['H_dia'] : '—') . '</span> contactos al día.</b> Es tu número para cubrir tus gastos. '
+        . 'Al principio ignóralo: haz <b>' . $min . ' diarios</b>, como te pedimos en el curso. Así construyes tu cartera.</div>';
+    echo '</div>';
 }
 
 function goals_block(array $V, int $week): void

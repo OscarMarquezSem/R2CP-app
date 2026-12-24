@@ -41,6 +41,26 @@
   });
 
   // Copiar al portapapeles
+  // Mi Mapa: la cuenta de la hoja (A a H) mientras escribe
+  document.querySelectorAll('[data-mimapa]').forEach(function (box) {
+    var gi = box.querySelector('[data-mm=g]'), ci = box.querySelector('[data-mm=c]');
+    var num = function (i) { return parseInt((i.value || '').replace(/\D/g, ''), 10) || 0; };
+    var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    var dec = function (n) { return Math.abs(n - Math.round(n)) < 0.05 ? fmt(n) : n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    var out = function (k, v) { var el = box.querySelector('[data-mm-out="' + k + '"]'); if (el) el.textContent = v; };
+    var calc = function () {
+      var g = num(gi), c = num(ci);
+      if (!g || !c) { ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'Hd'].forEach(function (k) { out(k, '—'); }); return; }
+      var A = g * 12, C = A / c, D = C * 0.7, E = D * 5, F = E * 15, G = F / 48, H = G / 6;
+      out('A', '$' + fmt(A)); out('B', '$' + fmt(c)); out('C', dec(C)); out('D', dec(D)); out('E', dec(E));
+      out('F', dec(F)); out('G', dec(G)); out('H', dec(H)); out('Hd', Math.ceil(H - 1e-9));
+    };
+    [gi, ci].forEach(function (i) {
+      i.addEventListener('input', calc);
+      i.addEventListener('blur', function () { var n = num(i); i.value = n ? fmt(n) : ''; });
+    });
+  });
+
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       var el = document.getElementById(b.dataset.copy);

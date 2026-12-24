@@ -315,6 +315,28 @@ page_start($adv['name'], ['nav' => $u, 'office' => $office, 'active' => 'oficina
 <?php endif; ?>
 
 <?php if (advisor_program($adv) === 'residencial'): $baseMin = office_base_num('goal_min_contactos_dia', $office); $on = !empty($adv['goal_override']); ?>
+<?php if (advisor_program($adv) === 'residencial'):
+  $mmR = mimapa_calc((int)($adv['mm_gastos_mes'] ?? 0), (int)($adv['mm_comision'] ?? 0));
+  $mmH = $mmR ? all('SELECT * FROM advisor_mimapa WHERE advisor_id = ? ORDER BY created_at DESC, id DESC', [$adv['id']]) : []; ?>
+<div class="card" id="mimapa">
+  <h2>Mi Mapa</h2>
+  <?php if (!$mmR): ?>
+    <p class="muted">Todavía no llena su Mi Mapa en Ariadna (Semana 1, Día 2).</p>
+  <?php else: ?>
+    <div class="grid2">
+      <p>Meta de ingresos del año (A): <b><?= mimapa_money($mmR['A']) ?></b><br><span class="small muted">Gastos del mes: <?= mimapa_money((float)$adv['mm_gastos_mes']) ?> · Comisión promedio: <?= mimapa_money((float)$adv['mm_comision']) ?></span></p>
+      <p>Lados al año: <b><?= mimapa_num($mmR['C']) ?></b> · Exclusivas: <b><?= mimapa_num($mmR['D']) ?></b> · Citas: <b><?= mimapa_num($mmR['E']) ?></b><br>Contactos al día que le marca (H): <b><?= (int)$mmR['H_dia'] ?></b></p>
+    </div>
+    <p class="small muted">En el Fast Track hace los contactos diarios del programa, aunque su Mi Mapa le marque menos.</p>
+    <?php if (count($mmH) > 1): ?>
+      <details><summary class="small">Cambios de su meta (<?= count($mmH) ?>)</summary><ul class="small">
+      <?php foreach ($mmH as $hh): ?><li><?= h(fecha_corta(substr($hh['created_at'], 0, 10))) ?>: meta <?= mimapa_money($hh['gastos_mes'] * 12) ?> · gastos <?= mimapa_money((float)$hh['gastos_mes']) ?> · comisión <?= mimapa_money((float)$hh['comision']) ?></li><?php endforeach; ?>
+      </ul></details>
+    <?php endif; ?>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
+
 <div class="card" id="meta">
   <h2>Meta de contactos diarios</h2>
   <?php if ($on): ?>

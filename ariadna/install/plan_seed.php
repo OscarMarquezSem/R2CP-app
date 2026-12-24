@@ -28,8 +28,8 @@ $AG = ['k' => 'agenda', 't' => 'Agenda en tu calendario los horarios de esta sem
 $MT = ['k' => 'metas', 't' => 'Pon tus metas de la semana',
     'g' => 'Usa tu Mi Mapa: te dice cuántos contactos necesitas cada día para llegar a tu meta de ingresos. Tus metas aparecen en tu pantalla de cada día. El semáforo y la evaluación se miden con los mínimos del programa.'];
 
-$FOTO = ['k' => 'foto', 't' => 'Sube la foto de tus páginas llenas de Mi Mapa',
-    'g' => 'Toma foto de tus páginas llenas de Mi Mapa y súbela aquí. Tu oficina la ve en Ariadna. Tus registros detallados (contactos, tratos, propiedades) guárdalos en tu agenda, la lista de tu celular o el CRM de tu oficina.'];
+$FOTO = ['k' => 'foto', 't' => 'Sube la foto de tu registro de contactos de la semana',
+    'g' => 'Toma foto de tu registro de contactos de la semana (tu agenda, la lista de tu celular o el CRM de tu oficina) y súbela aquí. Tu oficina la ve en Ariadna.'];
 
 $REV = fn(string $video, string $extra): array => ['k' => 'tl', 'm' => 30, 't' => "Reto $video con tu Team Leader",
     'g' => "En cuanto termines el video, ve a tu oficina. Tu Team Leader te hace las 5 preguntas de tu Reto $video (unos 10 minutos)$extra. No es para calificarte: es para asegurarnos de que agarraste el hilo. Escribe aquí en qué te pidió reforzar."];
@@ -40,7 +40,7 @@ return [
     1 => [
         'title' => 'Inmersión, filosofía y herramientas',
         'objective' => 'Conocer el negocio, definir tu meta de ingresos y empezar a contactar a tu círculo cercano.',
-        'material' => "Mi Mapa (documento aparte, se llena a mano)\nImpulsor de Memoria (hoja aparte, se llena a mano)\nMódulo 1: Matemática de tu éxito\nMódulo 2: Tu vitrina digital",
+        'material' => "Mi Mapa (se llena en Ariadna o en sus hojas)\nImpulsor de Memoria (hoja aparte, se llena a mano)\nMódulo 1: Matemática de tu éxito\nMódulo 2: Tu vitrina digital",
         'remember' => "En el Módulo 1 te pido mínimo 5 contactos al día; en tu arranque conmigo haces 20 llamadas diarias durante 5 días hábiles para agarrar ritmo.\nIr a tu oficina es parte del programa: esta semana tu Team Leader te espera los días 1, 2, 4 y 5. Cada vez que veas un video del curso, ve a tu oficina a platicar con tu Team Leader lo que aprendiste.\nTu negocio es de actividad: sin contactos no hay citas.\nMi Mapa te dice cuántos contactos necesitas cada día para tu meta.\nDespués de ver cada módulo empiezas la tarea de inmediato.",
         'questions' => "¿Cuántos contactos diarios te marca tu Mi Mapa (renglón H)?\n¿Qué te respondieron las personas a las que llamaste?\n¿Qué fue lo más difícil de tus primeros contactos?",
         'routine_start_day' => 3,
@@ -51,7 +51,7 @@ return [
             ['d' => 1, 'k' => 'check', 't' => 'Aparta 2 horas en tu agenda para el Módulo 1', 'g' => 'Mañana ves el Módulo 1. Escribe aquí a qué hora lo vas a ver.'],
             ['d' => 2, 'k' => 'video', 't' => 'Ve el Módulo 1: Matemática de tu éxito', 'm' => 45, 'v' => $B . '5d7691aa-7a9a-4d23-9ebf-a97b791f1ae5', 'g' => 'Al terminar, empieza de inmediato la tarea: llenar Mi Mapa.'],
             ['d' => 2] + $REV('del Módulo 1', ' y te ayuda a empezar tu Mi Mapa'),
-            ['d' => 2, 'k' => 'foto', 't' => 'Llena Mi Mapa (tu meta real de ingresos)', 'g' => 'Mi Mapa se llena a mano. Ahí defines tu meta real de ingresos y te dice cuántos contactos necesitas cada día. Escribe aquí cuántos contactos diarios te marca (renglón H) y sube la foto. En tu Mi Mapa también vienen los 3 diálogos para tus llamadas: léelos antes de tu sesión de llamadas de mañana.'],
+            ['d' => 2, 'k' => 'mimapa', 't' => 'Llena Mi Mapa (tu meta real de ingresos)', 'g' => MIMAPA_GUIDE],
             ['d' => 2, 'k' => 'foto', 't' => 'Llena a mano tu Impulsor de Memoria lo más que puedas', 'g' => 'Pídele la hoja a tu oficina. Llénala a mano y apóyate en los contactos de tu celular para recordar a más personas. De aquí salen tus 20 llamadas diarias. Escribe cuántos nombres anotaste; si quieres, sube una foto.'],
             ['d' => 2, 'k' => 'check', 't' => 'Confirma con tu oficina tu sesión de llamadas de mañana', 'g' => 'Mañana haces tus primeras llamadas acompañado. Escribe aquí la hora.'],
             ['d' => 3, 'k' => 'oficina', 't' => 'Llamadas a tu Impulsor de Memoria (acompañado)', 'm' => 90, 'g' => 'Haces tus primeras llamadas acompañado por el Team Leader o el gerente de tu oficina. Ten a la mano los 3 diálogos de tu Mi Mapa. Anota cada respuesta y su siguiente paso en tu agenda, celular o CRM.'],

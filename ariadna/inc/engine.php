@@ -33,7 +33,44 @@ const KIND_LABELS = [
     'oficina' => 'Sesión en tu oficina',
     'tl'      => 'Cita con tu Team Leader',
     'repaso'  => 'Repaso semanal',
+    'mimapa'  => 'Mi Mapa (se llena en Ariadna)',
 ];
+
+/** Texto de la actividad de Mi Mapa (Semana 1, Día 2). */
+const MIMAPA_GUIDE = 'En el video te digo que le pidas a tu oficina las hojas de Mi Mapa; también puedes llenarlo aquí en Ariadna. Escribe tus gastos del mes y la comisión promedio que te indica tu Team Leader, y te calculo tu meta real de ingresos y cuántos contactos necesitas cada día (renglón H). Los 3 diálogos para tus llamadas vienen en tu Mi Mapa y en el Módulo 1: tenlos listos para tu sesión de llamadas de mañana.';
+
+/**
+ * Mi Mapa (la misma cuenta de la hoja): A gastos del año, B comisión promedio, C lados, D exclusivas (70%),
+ * E citas (×5), F contactos al año (×15), G por semana (÷48), H al día (÷6).
+ */
+function mimapa_calc(int $gastosMes, int $comision): ?array
+{
+    if ($gastosMes <= 0 || $comision <= 0) return null;
+    $A = $gastosMes * 12; $B = $comision;
+    $C = $A / $B; $D = $C * 0.70; $E = $D * 5; $F = $E * 15; $G = $F / 48; $H = $G / 6;
+    return ['A' => $A, 'B' => $B, 'C' => $C, 'D' => $D, 'E' => $E, 'F' => $F, 'G' => $G, 'H' => $H, 'H_dia' => (int)ceil($H - 1e-9)];
+}
+
+/** Guarda Mi Mapa del asesor y deja historial cuando cambia. */
+function mimapa_save(array $adv, int $gastosMes, int $comision): bool
+{
+    $gastosMes = max(0, min(99999999, $gastosMes)); $comision = max(0, min(99999999, $comision));
+    if (!mimapa_calc($gastosMes, $comision)) return false;
+    if ((int)($adv['mm_gastos_mes'] ?? 0) === $gastosMes && (int)($adv['mm_comision'] ?? 0) === $comision) return true;
+    q('UPDATE advisors SET mm_gastos_mes = ?, mm_comision = ?, mm_at = NOW() WHERE id = ?', [$gastosMes, $comision, $adv['id']]);
+    q('INSERT INTO advisor_mimapa (advisor_id, gastos_mes, comision, created_at) VALUES (?,?,?,NOW())', [$adv['id'], $gastosMes, $comision]);
+    return true;
+}
+
+function mimapa_money(float $v): string
+{
+    return '$' . number_format(round($v), 0, '.', ',');
+}
+
+function mimapa_num(float $v): string
+{
+    return abs($v - round($v)) < 0.05 ? number_format(round($v), 0, '.', ',') : number_format($v, 1, '.', ',');
+}
 
 // ---------------------------------------------------------------------------
 // Plan (base de datos, editable por el administrador)

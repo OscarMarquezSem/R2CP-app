@@ -221,6 +221,18 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Cómo aplicarlo:** sube el zip a la carpeta de Ariadna → Extraer a → Aquí, reemplazando los archivos existentes.
 
+## Actualización 22 (`ariadna_actualizacion_22.zip`) · Mi Mapa en la app
+
+**Qué trae:**
+1. **Mi Mapa se llena en Ariadna** (Semana 1, Día 2): el asesor escribe sus gastos del mes y su comisión promedio, y Ariadna le hace la cuenta de la hoja (A a H) mientras escribe. Le dice cuántos contactos le marca y que al principio lo ignore y haga los del programa (20). Las instrucciones dicen que en el video se piden las hojas, pero que también lo puede llenar en Ariadna.
+2. **Lo puede revisar y cambiar cuando quiera:** en su pantalla de Hoy aparece la tarjeta «Mi Mapa» con su meta de ingresos y sus contactos.
+3. **La oficina lo ve** en el detalle del asesor (tarjeta «Mi Mapa»): meta de ingresos, lados, exclusivas, citas, contactos al día y el historial de cambios.
+4. **Comisión promedio de la oficina** (opcional) en Configuración → Contactos diarios: el asesor la ve ya escrita y la puede cambiar.
+5. **La foto del viernes** ahora es la de su registro de contactos de la semana (ya no la de las hojas de Mi Mapa).
+6. **Playbook de Ariadna** actualizado. **Base de datos v8:** se actualiza sola. Versión 1.9.0.
+
+**Archivos (10):** sueltos en la carpeta de Ariadna: `asesor.php`, `config_oficina.php`, `hoy.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`. Dentro de `assets`: `app.js`, `style.css`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

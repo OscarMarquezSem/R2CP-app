@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS offices (
   crm_name VARCHAR(60) NOT NULL DEFAULT 'CRM',
   arranque_llamadas INT NULL,
   min_contactos INT NULL,
+  comision_promedio INT NULL,
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -104,6 +105,9 @@ CREATE TABLE IF NOT EXISTS advisors (
   goal_override_note VARCHAR(255) NULL,
   goal_override_by VARCHAR(200) NULL,
   goal_override_at DATETIME NULL,
+  mm_gastos_mes INT NULL,
+  mm_comision INT NULL,
+  mm_at DATETIME NULL,
   ind_cap_done TINYINT(1) NOT NULL DEFAULT 0,
   ind_cap_date DATE NULL,
   ind_oferta_done TINYINT(1) NOT NULL DEFAULT 0,
