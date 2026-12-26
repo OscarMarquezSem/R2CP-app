@@ -1,0 +1,19 @@
+# Ariadna dentro del ecosistema R²CP Elite
+
+Acordado con Oscar (dic 2026), a partir del Plan Maestro de Desarrollo v4.0:
+
+- **Ariadna es parte del ecosistema**, no al revés. Cubre los pilares **Capacitar** y **Retener** (y la parte de hábitos de **Producir**) del Dashboard Director. El ecosistema aporta lo que Ariadna no tiene: CRM comercial, producción a fondo, posventa, referidos, portales y entrenador con IA, sobre todo para asesores experimentados.
+- **Ariadna sigue como está planeada** (PHP + MySQL en Hostinger): Mi Mapa, Consolidación y Escalamiento. La integración se hará más adelante.
+
+## Para que la integración futura sea fácil
+
+1. Cada registro de Ariadna pertenece a una oficina (`office_id`): igual que la separación por oficina del plan.
+2. No construir en Ariadna lo que hará el CRM (contactos detallados, embudos, posventa, referidos). Ariadna guarda **números**; el detalle vive en el CRM de la oficina (`offices.crm_enabled`, `crm_name`).
+3. Conexión prevista: el CRM le pasa a Ariadna los números del día (contactos, citas, captaciones, operaciones); Ariadna le pasa al Dashboard Director el avance de capacitación, Retos, semáforo y la meta de Mi Mapa.
+4. Un solo inicio de sesión para director, gerente y TL; el asesor puede seguir entrando con su enlace.
+
+## Pendiente de decidir (cuando se integre)
+
+- **Ingresos:** en Ariadna solo los ve el asesor, cifrados. El plan pone comisiones en Producción, a la vista del director.
+- **Roles:** Ariadna usa Director, Gerente y Team Leader; el plan, Director, Coordinador y Asesor.
+- **Piloto Top Properties:** si usa Ariadna, sus datos sirven de línea base.
