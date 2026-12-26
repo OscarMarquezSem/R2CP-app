@@ -1,6 +1,8 @@
-# Ariadna dentro del ecosistema R²CP Elite
+# Ariadna dentro de Olimpo, el ecosistema R²CP Elite
 
 Acordado con Oscar (dic 2026), a partir del Plan Maestro de Desarrollo v4.0:
+
+**Nombre del ecosistema: Olimpo** (el lugar donde viven los dioses: Ariadna, Edalo y Efesto viven dentro de él). Ágora queda como posible nombre de los micrositios de compradores y vendedores.
 
 - **Ariadna es parte del ecosistema**, no al revés. Cubre los pilares **Capacitar** y **Retener** (y la parte de hábitos de **Producir**) del Dashboard Director. El ecosistema aporta lo que Ariadna no tiene: CRM comercial, producción a fondo, posventa, referidos, portales y entrenador con IA, sobre todo para asesores experimentados.
 - **Ariadna sigue como está planeada** (PHP + MySQL en Hostinger): Mi Mapa, Consolidación y Escalamiento. La integración se hará más adelante.
