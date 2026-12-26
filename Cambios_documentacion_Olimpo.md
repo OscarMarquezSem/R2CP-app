@@ -77,11 +77,7 @@ Agregar después de la tabla:
 
 ## Cambio 4 · Versión del Plan Maestro
 
-**Dónde:** LEEME.md, primer párrafo («Complementa el Plan Maestro R²CP Elite v5.0»).
-
-**Por qué:** la revisión de sincronía se hizo contra el Plan Maestro **v4.0**. Si existe una v5.0, hay que compartirla para confirmar que coincide.
-
-**Qué hacer:** dejar «v5.0» solo si ya existe y se revisó; si no, cambiar a «v4.0».
+Ya existe la v5.0 y ya se revisó: el LEEME queda como está. Sus cambios van en el archivo **Cambios_Plan_Maestro_v5.md**.
 
 ---
 
@@ -147,7 +143,7 @@ Agregar después de la tabla:
 1. Etapas de Ariadna: Fast Track (1–5), **Consolidación (6–13)**, **Escalamiento (mes 4–12)**.
 2. Edalo es Fast Track **Industrial**.
 3. Ingresos personales del asesor: **privados y cifrados**; la oficina ve operaciones y lados.
-4. Confirmar la versión del Plan Maestro.
+4. Plan Maestro v5.0 confirmado (sus cambios van aparte).
 5. Agregar el detalle de los simuladores de IA.
 6. Mi Mapa ya existe en la app.
 7. Acceso del asesor: suficiente hoy, se refuerza antes de manejar clientes.
