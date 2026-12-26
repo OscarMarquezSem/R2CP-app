@@ -8,8 +8,8 @@ Acordado con Oscar (dic 2026), a partir del Plan Maestro de Desarrollo v4.0:
 ## Para que la integración futura sea fácil
 
 1. Cada registro de Ariadna pertenece a una oficina (`office_id`): igual que la separación por oficina del plan.
-2. No construir en Ariadna lo que hará el CRM (contactos detallados, embudos, posventa, referidos). Ariadna guarda **números**; el detalle vive en el CRM de la oficina (`offices.crm_enabled`, `crm_name`).
-3. Conexión prevista: el CRM le pasa a Ariadna los números del día (contactos, citas, captaciones, operaciones); Ariadna le pasa al Dashboard Director el avance de capacitación, Retos, semáforo y la meta de Mi Mapa.
+2. **Ariadna sí registra a los clientes del asesor** (corrección de Oscar): propietarios y compradores, con los datos mínimos, porque el ecosistema los usa para crear el micrositio de cada comprador y vendedor y para arrancar su posventa. Ariadna es la puerta de entrada de esos datos; el ecosistema hace el micrositio, la posventa y los referidos. Diseño pendiente de acordar (campos, quién los ve, consentimiento del cliente).
+3. Conexión prevista: Ariadna le pasa al ecosistema los clientes registrados; el CRM le pasa a Ariadna los números del día (contactos, citas, captaciones, operaciones); Ariadna le pasa al Dashboard Director el avance de capacitación, Retos, semáforo y la meta de Mi Mapa.
 4. Un solo inicio de sesión para director, gerente y TL; el asesor puede seguir entrando con su enlace.
 
 ## Pendiente de decidir (cuando se integre)
