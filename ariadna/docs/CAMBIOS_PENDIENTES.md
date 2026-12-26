@@ -233,6 +233,12 @@ Oficinas: «Editar nombre, correo o rol» en cada usuario. Archivo: `admin_ofici
 
 **Archivos (10):** sueltos en la carpeta de Ariadna: `asesor.php`, `config_oficina.php`, `hoy.php`, `playbook.html`, `Playbook_Ariadna.pdf`. Dentro de `inc`: `app.php`, `engine.php`, `hoy_view.php`. Dentro de `assets`: `app.js`, `style.css`.
 
+## Actualización 23 (`ariadna_actualizacion_23.zip`) · requiere la 22
+
+**Qué trae:** los asesores de Ariadna que ya pasaron su Semana 1, Día 2 sin llenar Mi Mapa en la app ven en su pantalla de Hoy la tarjeta «Llena tu Mi Mapa aquí en Ariadna». Al llenarlo, la tarjeta cambia por su resumen (meta de ingresos y contactos al día). Versión 1.9.1.
+
+**Archivos (3):** dentro de `inc`: `hoy_view.php`, `app.php`. Dentro de `assets`: `style.css`.
+
 ## Próxima actualización (se junta con lo que salga de la prueba)
 
 | # | Cambio | Archivo |

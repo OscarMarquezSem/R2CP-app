@@ -331,3 +331,4 @@ body.prog-industrial .thread path { stroke: #4F769C; }
 .mm-h td{background:#f7f1e6;font-size:16px}
 .mm-msg{margin-top:8px}
 a.mm-sum{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit}
+.mm-todo{border-left:5px solid var(--terra,#C8603A)}

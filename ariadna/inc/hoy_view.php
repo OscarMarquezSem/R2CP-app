@@ -91,6 +91,10 @@ function render_hoy(array $V): void
     echo '<section class="progress card"><div class="prog-row"><span>Tu semana</span><b>' . $weekPct . '%</b></div>' . bar($weekPct)
         . '<div class="prog-row"><span>' . h(P()['course']) . ' · Semana ' . (int)$week . ' de ' . prog_weeks() . '</span><b>' . $programPct . '%</b></div>' . bar($programPct, 'gold') . '</section>';
 
+    if (prog() === 'residencial' && empty($adv['mm_at']) && mimapa_day_passed($stats, $V['date']) && !array_filter($items, fn($i) => $i['kind'] === 'mimapa')) {
+        echo '<a class="card mm-sum mm-todo" href="' . ($preview ? '#' : 'hoy.php?t=' . h($t) . '&amp;v=mimapa') . '"><span class="eyebrow">Mi Mapa</span>'
+            . '<span><b>Llena tu Mi Mapa aquí en Ariadna.</b> Escribe tus gastos del mes y tu comisión promedio, y te calculo tu meta real de ingresos y cuántos contactos necesitas cada día.</span><span class="small muted">Llenarlo ›</span></a>';
+    }
     if (prog() === 'residencial' && !empty($adv['mm_at']) && ($mm = mimapa_calc((int)$adv['mm_gastos_mes'], (int)$adv['mm_comision']))) {
         echo '<a class="card mm-sum" href="' . ($preview ? '#' : 'hoy.php?t=' . h($t) . '&amp;v=mimapa') . '"><span class="eyebrow">Mi Mapa</span>'
             . '<span>Tu meta de ingresos: <b>' . mimapa_money($mm['A']) . ' al año</b> · Te marca <b>' . $mm['H_dia'] . '</b> contactos al día</span><span class="small muted">Revisar o cambiar ›</span></a>';
@@ -340,6 +344,15 @@ function agenda_list(int $week, array $sessions, ?array $office): void
             . ($a['when'] ? ' <span class="small muted">(' . h($a['when']) . ')</span>' : '') . '</li>';
     }
     echo '</ul>';
+}
+
+/** ¿Ya pasó su Semana 1, Día 2 (cuando se llena Mi Mapa)? */
+function mimapa_day_passed(array $stats, string $today): bool
+{
+    foreach ($stats['schedule'] ?? [] as $d => $c) {
+        if (($c['type'] ?? '') === 'plan' && (int)$c['week'] === 1 && in_array(2, (array)($c['days'] ?? []), true)) return $d < $today;
+    }
+    return !empty($stats['started']) && (int)($stats['week'] ?? 1) > 1;
 }
 
 /** Mi Mapa en la app: la misma cuenta de la hoja (A a H), calculada mientras escribe. */
